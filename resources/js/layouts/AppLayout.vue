@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppLayout from '@/layouts/app/AppSidebarLayout.vue';
+import MoneoLayout from '@/layouts/app/MoneoLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
 const { breadcrumbs = [] } = defineProps<{
@@ -8,7 +8,7 @@ const { breadcrumbs = [] } = defineProps<{
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <MoneoLayout :breadcrumbs="breadcrumbs">
         <slot />
-    </AppLayout>
+    </MoneoLayout>
 </template>

@@ -30,7 +30,7 @@ The application uses:
 
 The `+` is a floating action button.
 
-Today is the default landing page.
+The `+` action screen is the default landing page.
 
 ## Core Philosophy
 
