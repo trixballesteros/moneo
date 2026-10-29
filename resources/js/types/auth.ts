@@ -13,7 +13,12 @@ export type User = {
 };
 
 export type Auth = {
-    user: User;
+    user: User | null;
+};
+
+export type PendingExpense = {
+    category: string;
+    amount_formatted: string;
 };
 
 /* @chisel-passkeys */

@@ -50,11 +50,13 @@ Recording an expense should take only a few taps.
 
 The user should not need to navigate through several screens simply to record a ₱100 purchase.
 
-### 2.2 Today-first
+### 2.2 Action-first
 
-The application opens on the **Today** page.
+The application opens on the **+** action screen.
 
-The primary purpose of opening the app is to record or review today's financial activity.
+The primary purpose of opening the app is to record financial activity quickly.
+
+The user can then review today's activity on the **Today** page.
 
 ### 2.3 Financial records are the source of truth
 
@@ -94,7 +96,9 @@ The **+** button is a floating action button rather than an ordinary navigation 
 
 The application opens to:
 
-**Today**
+**+**
+
+The + action screen asks what the user wants to record.
 
 Navigation concept:
 
@@ -134,12 +138,14 @@ Savings and Debt may be accessed through the relevant Today actions, Reports, or
 
 ## 5.1 Purpose
 
-Today is the default landing page.
+Today is the daily review page.
 
-It serves two purposes:
+It is used to inspect today's financial activity after records have been added from the + screen.
 
-1. Quickly add financial activity.
-2. Review today's activity.
+It should make it easy to:
+
+1. Review today's activity.
+2. Tap an existing transaction to view or edit it.
 
 ## 5.2 Information displayed
 
@@ -200,9 +206,21 @@ The user should be able to tap a transaction to view/edit it.
 
 # 6. FLOATING ADD BUTTON
 
+The **+** action screen is the default landing page.
+
+This is intentional. Moneo is action-oriented.
+
+When the user opens the app, the primary question should be:
+
+**What do you want to add?**
+
+rather than:
+
+**Here is your dashboard.**
+
 The floating + button is one of the most important UI elements.
 
-Pressing + opens the primary financial actions.
+Opening the app, or pressing +, shows the primary financial actions.
 
 ```text
 What do you want to add?
@@ -1549,24 +1567,21 @@ The ideal everyday experience is:
 OPEN APP
    │
    ▼
-TODAY
++ ACTION SCREEN
    │
-   ├───────────────┐
-   │               │
-   ▼               ▼
-Review          Press +
-today's           │
-activity          ├── Expense
-                  ├── Gain
-                  ├── Savings
-                  └── Debt Payment
-                        │
-                        ▼
-                  Save transaction
-                        │
-                        ▼
-                    TODAY updates
+   ├── Expense
+   ├── Gain
+   ├── Savings
+   └── Debt Payment
+         │
+         ▼
+   Save transaction
+         │
+         ▼
+     TODAY updates
 ```
+
+The user can open **Today** at any time to review the day's activity.
 
 For historical analysis:
 

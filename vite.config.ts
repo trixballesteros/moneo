@@ -15,6 +15,12 @@ export default defineConfig({
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
                 }),
+                bunny('Schoolbell', {
+                    weights: [400],
+                }),
+                bunny('Courier Prime', {
+                    weights: [400, 700],
+                }),
             ],
         }),
         inertia(),

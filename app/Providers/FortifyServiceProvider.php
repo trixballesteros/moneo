@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
+use App\Actions\Finance\PersistPendingExpense;
 /* @chisel-registration */
-
 use App\Actions\Fortify\CreateNewUser;
 /* @end-chisel-registration */
 use App\Actions\Fortify\ResetUserPassword;
@@ -56,6 +56,9 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'status' => $request->session()->get('status'),
+            'pendingExpense' => PersistPendingExpense::summary(
+                $request->session()->get(PersistPendingExpense::SESSION_KEY),
+            ),
         ]));
 
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/ResetPassword', [
@@ -75,8 +78,11 @@ class FortifyServiceProvider extends ServiceProvider
         /* @end-chisel-email-verification */
 
         /* @chisel-registration */
-        Fortify::registerView(fn () => Inertia::render('auth/Register', [
+        Fortify::registerView(fn (Request $request) => Inertia::render('auth/Register', [
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'pendingExpense' => PersistPendingExpense::summary(
+                $request->session()->get(PersistPendingExpense::SESSION_KEY),
+            ),
         ]));
         /* @end-chisel-registration */
 

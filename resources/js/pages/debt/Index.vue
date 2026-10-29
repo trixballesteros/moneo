@@ -1,0 +1,35 @@
+<script setup lang="ts">
+import { Form, Head, Link } from '@inertiajs/vue3';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { add } from '@/routes';
+
+defineProps<{ accounts: { id: number; name: string; remaining_formatted: string }[] }>();
+</script>
+
+<template>
+    <Head title="Debt" />
+    <div class="flex flex-col gap-8">
+        <header><Link :href="add()" class="text-sm text-muted-foreground hover:underline">Back</Link><h1 class="mt-1 font-hand text-3xl text-moneo-deep-teal dark:text-moneo-warm-cream">Debt</h1></header>
+        <section class="space-y-3">
+            <h2 class="font-hand text-xl text-moneo-olive-gray">Accounts</h2>
+            <p v-if="!accounts.length" class="text-sm text-muted-foreground">Create your first debt account.</p>
+            <div v-for="account in accounts" :key="account.id" class="flex justify-between rounded-organic border border-moneo-deep-teal/10 bg-card px-4 py-3"><span>{{ account.name }}</span><span class="font-money text-moneo-terracotta">{{ account.remaining_formatted }}</span></div>
+        </section>
+        <Form action="/debt/accounts" method="post" class="space-y-4" v-slot="{ errors, processing }">
+            <h2 class="font-hand text-xl text-moneo-olive-gray">Add debt</h2>
+            <Label for="name">Name</Label><Input id="name" name="name" required placeholder="Credit card" /><InputError :message="errors.name" />
+            <Label for="original_amount">Original amount</Label><Input id="original_amount" name="original_amount" inputmode="decimal" required placeholder="0.00" /><InputError :message="errors.original_amount" />
+            <Button type="submit" class="rounded-organic" :disabled="processing"><Spinner v-if="processing" />Save debt</Button>
+        </Form>
+        <Form v-if="accounts.length" action="/debt/payments" method="post" class="space-y-4" v-slot="{ errors, processing }">
+            <h2 class="font-hand text-xl text-moneo-olive-gray">Add payment</h2>
+            <Label for="debt_account_id">Account</Label><select id="debt_account_id" name="debt_account_id" required class="h-10 w-full rounded-organic border bg-card px-3"><option v-for="account in accounts" :key="account.id" :value="account.id">{{ account.name }}</option></select><InputError :message="errors.debt_account_id" />
+            <Label for="amount">Amount</Label><Input id="amount" name="amount" inputmode="decimal" required placeholder="0.00" /><InputError :message="errors.amount" />
+            <Label for="note">Note (optional)</Label><Input id="note" name="note" maxlength="255" /><Button type="submit" class="rounded-organic" :disabled="processing"><Spinner v-if="processing" />Save</Button>
+        </Form>
+    </div>
+</template>
