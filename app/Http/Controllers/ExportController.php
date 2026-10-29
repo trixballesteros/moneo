@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Enums\TransactionType;
 use App\Models\Transaction;
-use Illuminate\Http\Request;
+use App\Models\User;
+use App\Services\FinanceReportService;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ExportController extends Controller
 {
-    public function __invoke(Request $request): BinaryFileResponse
+    public function __invoke(Request $request, FinanceReportService $reports): BinaryFileResponse
     {
         $user = $request->user();
         $dates = $request->validate([
@@ -21,14 +23,37 @@ class ExportController extends Controller
         ]);
         $startDate = $dates['start_date'] ?? null;
         $endDate = $dates['end_date'] ?? null;
-        $workbook = new Spreadsheet();
-        $transactions = $user->transactions()->with('category')->orderBy('occurred_on');
-        $this->dateRange($transactions, $startDate, $endDate);
-        $this->sheet($workbook, 'Transactions', ['Date', 'Type', 'Income type', 'Category', 'Amount', 'Note'], array_values($transactions->get()->map(fn (Transaction $item): array => [
-            $item->occurred_on->toDateString(), $item->type->value, $item->income_type, $item->category?->name, (string) $item->amount, $item->note,
+        $workbook = new Spreadsheet;
+        $summary = $reports->summary($user, $startDate, $endDate);
+        $rangeLabel = ($startDate || $endDate)
+            ? ($startDate ?? '…').' to '.($endDate ?? '…')
+            : 'All dates';
+        $this->sheet($workbook, 'Summary', ['Metric', 'Amount'], [
+            ['Date range', $rangeLabel],
+            ['Income', $summary['income']],
+            ['Expenses', $summary['expenses']],
+            ['Needs', $summary['needs']],
+            ['Wants', $summary['wants']],
+            ['Savings', $summary['savings']],
+            ['Debt', $summary['debt']],
+            ['Outgoing', $summary['outgoing']],
+            ['Net', $summary['net']],
+        ]);
+
+        $expenses = $user->transactions()->active()->with('category')->where('type', TransactionType::Expense)->orderBy('occurred_on');
+        $this->dateRange($expenses, $startDate, $endDate);
+        $this->sheet($workbook, 'Expenses', ['Date', 'Category', 'Bucket', 'Amount', 'Note'], array_values($expenses->get()->map(fn (Transaction $item): array => [
+            $item->occurred_on->toDateString(), $item->category?->name, $item->category?->bucket?->value, (string) $item->amount, $item->note,
         ])->all()));
+
+        $income = $user->transactions()->active()->where('type', TransactionType::Income)->orderBy('occurred_on');
+        $this->dateRange($income, $startDate, $endDate);
+        $this->sheet($workbook, 'Income', ['Date', 'Income type', 'Amount', 'Note'], array_values($income->get()->map(fn (Transaction $item): array => [
+            $item->occurred_on->toDateString(), $item->income_type, (string) $item->amount, $item->note,
+        ])->all()));
+
         $savingsRows = [];
-        foreach ($user->savingsAccounts()->with('entries')->get() as $account) {
+        foreach ($user->savingsAccounts()->with(['entries' => fn ($query) => $query->whereNull('voided_at')])->get() as $account) {
             foreach ($account->entries as $entry) {
                 if (! $this->withinDateRange($entry->occurred_on->toDateString(), $startDate, $endDate)) {
                     continue;
@@ -38,7 +63,7 @@ class ExportController extends Controller
         }
         $this->sheet($workbook, 'Savings', ['Account', 'Date', 'Amount', 'Note'], $savingsRows);
         $debtRows = [];
-        foreach ($user->debtAccounts()->with('payments')->get() as $account) {
+        foreach ($user->debtAccounts()->with(['payments' => fn ($query) => $query->whereNull('voided_at')])->get() as $account) {
             foreach ($account->payments as $payment) {
                 if (! $this->withinDateRange($payment->occurred_on->toDateString(), $startDate, $endDate)) {
                     continue;
@@ -77,9 +102,8 @@ class ExportController extends Controller
         return (! $startDate || $date >= $startDate) && (! $endDate || $date <= $endDate);
     }
 
-    /** @param array<int, array<int, mixed>> $rows */
     /** @param array<int, string> $headings
-     *  @param array<int, array<int, mixed>> $rows
+     * @param  array<int, array<int, mixed>>  $rows
      */
     private function sheet(Spreadsheet $workbook, string $title, array $headings, array $rows): void
     {

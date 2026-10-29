@@ -1,7 +1,35 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import MoneoIcon from '@/components/MoneoIcon.vue';
 import NaiveIcon from '@/components/icons/NaiveIcon.vue';
+
+type DailyReport = {
+    expenses: {
+        id: number;
+        category: string | null;
+        amount_formatted: string;
+        note: string | null;
+    }[];
+    income: {
+        id: number;
+        type: string;
+        amount_formatted: string;
+        note: string | null;
+    }[];
+    savings: {
+        id: number;
+        account: string;
+        amount_formatted: string;
+        note: string | null;
+    }[];
+    debt: {
+        id: number;
+        account: string;
+        amount_formatted: string;
+        note: string | null;
+    }[];
+};
 
 type Report = {
     period: string;
@@ -14,8 +42,22 @@ type Report = {
         label: string;
         spending: string;
         spending_formatted: string;
+        spending_height_pct?: number;
+        needs?: string;
+        needs_formatted?: string;
+        needs_height_pct?: number;
+        wants?: string;
+        wants_formatted?: string;
+        wants_height_pct?: number;
+        savings?: string;
+        savings_formatted?: string;
+        savings_height_pct?: number;
+        debt?: string;
+        debt_formatted?: string;
+        debt_height_pct?: number;
     }[];
     categories: { name: string; amount: string; amount_formatted: string }[];
+    daily: DailyReport | null;
 };
 
 const props = defineProps<{
@@ -24,7 +66,7 @@ const props = defineProps<{
     anchor_date: string;
 }>();
 
-const periods = ['weekly', 'monthly', 'annual'];
+const periods = ['daily', 'weekly', 'monthly', 'annual'];
 
 const shiftDate = (date: string, amount: number, period: string): string => {
     const [year, month, day] = date.split('-').map(Number);
@@ -47,6 +89,8 @@ const shiftDate = (date: string, amount: number, period: string): string => {
                 ).getDate(),
             ),
         );
+    } else if (period === 'daily') {
+        shifted.setUTCDate(shifted.getUTCDate() + amount);
     } else {
         shifted.setUTCDate(shifted.getUTCDate() + amount * 7);
     }
@@ -60,6 +104,49 @@ const shiftDate = (date: string, amount: number, period: string): string => {
 
 const reportUrl = (period: string, date: string) =>
     `/reports?period=${period}&date=${date}`;
+
+const drillPeriod = computed(() => {
+    if (props.selected_period === 'annual') {
+        return 'monthly';
+    }
+
+    if (props.selected_period === 'monthly') {
+        return 'weekly';
+    }
+
+    return 'daily';
+});
+
+const series = [
+    {
+        key: 'needs' as const,
+        label: 'Needs',
+        color: 'bg-moneo-muted-sage',
+        height: 'needs_height_pct' as const,
+        formatted: 'needs_formatted' as const,
+    },
+    {
+        key: 'wants' as const,
+        label: 'Wants',
+        color: 'bg-moneo-terracotta',
+        height: 'wants_height_pct' as const,
+        formatted: 'wants_formatted' as const,
+    },
+    {
+        key: 'savings' as const,
+        label: 'Savings',
+        color: 'bg-moneo-muted-teal',
+        height: 'savings_height_pct' as const,
+        formatted: 'savings_formatted' as const,
+    },
+    {
+        key: 'debt' as const,
+        label: 'Debt',
+        color: 'bg-moneo-deep-teal',
+        height: 'debt_height_pct' as const,
+        formatted: 'debt_formatted' as const,
+    },
+];
 </script>
 
 <template>
@@ -163,20 +250,63 @@ const reportUrl = (period: string, date: string) =>
             </div>
         </section>
 
-        <section v-if="report.breakdown.length > 1" class="space-y-3">
+        <section v-if="selected_period === 'annual'" class="space-y-3">
+            <h2 class="font-hand text-xl text-moneo-olive-gray">
+                Needs, wants, savings, and debt by month
+            </h2>
+            <div class="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                <span
+                    v-for="item in series"
+                    :key="item.key"
+                    class="inline-flex items-center gap-1"
+                >
+                    <i
+                        :class="['inline-block size-2 rounded-sm', item.color]"
+                    />
+                    {{ item.label }}
+                </span>
+            </div>
+            <div
+                class="flex items-end justify-between gap-1 overflow-x-auto pb-1"
+            >
+                <Link
+                    v-for="item in report.breakdown"
+                    :key="item.date"
+                    :href="reportUrl('monthly', item.date)"
+                    class="flex min-w-10 flex-1 flex-col items-center gap-1"
+                >
+                    <div class="flex h-28 items-end gap-0.5">
+                        <span
+                            v-for="bar in series"
+                            :key="bar.key"
+                            class="w-1.5 rounded-t-sm"
+                            :class="bar.color"
+                            :style="{
+                                height: `${item[bar.height] ?? 0}%`,
+                            }"
+                            :title="`${bar.label} ${item[bar.formatted] ?? ''}`"
+                        />
+                    </div>
+                    <span class="text-[10px] text-muted-foreground">{{
+                        item.label
+                    }}</span>
+                </Link>
+            </div>
+        </section>
+
+        <section v-else-if="report.breakdown.length > 1" class="space-y-3">
             <h2 class="font-hand text-xl text-moneo-olive-gray">
                 {{
                     selected_period === 'monthly'
                         ? 'Spending by week'
-                        : selected_period === 'annual'
-                          ? 'Spending by month'
-                          : 'Spending by day'
+                        : 'Spending by day'
                 }}
             </h2>
             <div class="space-y-2">
-                <div
+                <Link
                     v-for="item in report.breakdown"
                     :key="item.date"
+                    :href="reportUrl(drillPeriod, item.date)"
                     class="flex items-center gap-3"
                 >
                     <span class="w-14 text-xs text-muted-foreground">{{
@@ -188,15 +318,92 @@ const reportUrl = (period: string, date: string) =>
                         <div
                             class="rounded-organic h-5 bg-moneo-terracotta/80"
                             :style="{
-                                width: `${Math.min(100, (Number(item.spending) / Math.max(1, Number(report.totals.expenses))) * 100)}%`,
+                                width: `${item.spending_height_pct ?? 0}%`,
                             }"
                         />
                     </div>
                     <span class="w-24 text-right font-money text-sm">{{
                         item.spending_formatted
                     }}</span>
-                </div>
+                </Link>
             </div>
+        </section>
+
+        <section v-if="report.daily" class="space-y-5">
+            <h2 class="font-hand text-xl text-moneo-olive-gray">Activity</h2>
+            <div
+                v-for="item in report.daily.expenses"
+                :key="`expense-${item.id}`"
+            >
+                <Link
+                    :href="`/expenses/${item.id}/edit`"
+                    class="flex justify-between gap-4"
+                >
+                    <span
+                        >{{ item.category
+                        }}<small
+                            v-if="item.note"
+                            class="block text-muted-foreground"
+                            >{{ item.note }}</small
+                        ></span
+                    >
+                    <span class="font-money text-moneo-terracotta">{{
+                        item.amount_formatted
+                    }}</span>
+                </Link>
+            </div>
+            <div v-for="item in report.daily.income" :key="`income-${item.id}`">
+                <Link
+                    :href="`/income/${item.id}/edit`"
+                    class="flex justify-between gap-4"
+                >
+                    <span
+                        >{{ item.type
+                        }}<small
+                            v-if="item.note"
+                            class="block text-muted-foreground"
+                            >{{ item.note }}</small
+                        ></span
+                    >
+                    <span class="font-money text-moneo-muted-teal">{{
+                        item.amount_formatted
+                    }}</span>
+                </Link>
+            </div>
+            <div
+                v-for="item in report.daily.savings"
+                :key="`savings-${item.id}`"
+            >
+                <Link
+                    :href="`/savings/entries/${item.id}/edit`"
+                    class="flex justify-between gap-4"
+                >
+                    <span>{{ item.account }}</span>
+                    <span class="font-money">{{ item.amount_formatted }}</span>
+                </Link>
+            </div>
+            <div v-for="item in report.daily.debt" :key="`debt-${item.id}`">
+                <Link
+                    :href="`/debt/payments/${item.id}/edit`"
+                    class="flex justify-between gap-4"
+                >
+                    <span>{{ item.account }}</span>
+                    <span class="font-money text-moneo-terracotta">{{
+                        item.amount_formatted
+                    }}</span>
+                </Link>
+            </div>
+            <p
+                v-if="
+                    !report.daily.expenses.length &&
+                    !report.daily.income.length &&
+                    !report.daily.savings.length &&
+                    !report.daily.debt.length
+                "
+                class="text-sm text-muted-foreground"
+            >
+                Nothing recorded this day.
+            </p>
         </section>
 
         <section v-if="report.categories.length" class="space-y-3">

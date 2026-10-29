@@ -204,5 +204,85 @@ class ExpenseTest extends TestCase
     {
         $this->assertSame('₱1,250.50', Money::formatPeso('1250.50'));
         $this->assertSame('530.00', Money::sum(['450.00', '80.00']));
+        $this->assertSame('$1,250.50', Money::format('1250.50', 'USD'));
+    }
+
+    public function test_users_can_edit_an_expense(): void
+    {
+        $user = User::factory()->create();
+        $food = $user->categories()->where('name', 'Food')->firstOrFail();
+        $shopping = $user->categories()->where('name', 'Shopping')->firstOrFail();
+        $transaction = $user->transactions()->create([
+            'category_id' => $food->id,
+            'type' => TransactionType::Expense,
+            'amount' => '100.00',
+            'occurred_on' => now()->toDateString(),
+            'note' => 'Lunch',
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('expenses.update', $transaction), [
+                'category_id' => $shopping->id,
+                'amount' => '125.50',
+                'note' => 'Shirt',
+                'occurred_on' => now()->toDateString(),
+            ])
+            ->assertRedirect(route('today'));
+
+        $transaction->refresh();
+        $this->assertSame($shopping->id, $transaction->category_id);
+        $this->assertSame('125.50', $transaction->amount);
+        $this->assertSame('Shirt', $transaction->note);
+        $this->assertNull($transaction->voided_at);
+    }
+
+    public function test_users_can_void_an_expense_and_it_leaves_today(): void
+    {
+        $user = User::factory()->create();
+        $food = $user->categories()->where('name', 'Food')->firstOrFail();
+        $transaction = $user->transactions()->create([
+            'category_id' => $food->id,
+            'type' => TransactionType::Expense,
+            'amount' => '100.00',
+            'occurred_on' => now()->toDateString(),
+        ]);
+
+        $this->actingAs($user)
+            ->delete(route('expenses.destroy', $transaction))
+            ->assertRedirect(route('today'));
+
+        $this->assertNotNull($transaction->fresh()?->voided_at);
+        $this->assertDatabaseCount('transactions', 1);
+
+        $this->actingAs($user)
+            ->get(route('today'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('spending_total', '0.00')
+                ->has('expenses', 0));
+    }
+
+    public function test_users_cannot_edit_another_users_expense(): void
+    {
+        $owner = User::factory()->create();
+        $intruder = User::factory()->create();
+        $food = $owner->categories()->where('name', 'Food')->firstOrFail();
+        $transaction = $owner->transactions()->create([
+            'category_id' => $food->id,
+            'type' => TransactionType::Expense,
+            'amount' => '100.00',
+            'occurred_on' => now()->toDateString(),
+        ]);
+
+        $this->actingAs($intruder)
+            ->put(route('expenses.update', $transaction), [
+                'category_id' => $food->id,
+                'amount' => '200.00',
+                'occurred_on' => now()->toDateString(),
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($intruder)
+            ->delete(route('expenses.destroy', $transaction))
+            ->assertForbidden();
     }
 }

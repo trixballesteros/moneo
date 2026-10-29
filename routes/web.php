@@ -18,14 +18,26 @@ Route::post('expenses', [ExpenseController::class, 'store'])->name('expenses.sto
 Route::middleware('auth')->group(function (): void {
     Route::get('calendar', CalendarController::class)->name('calendar');
     Route::get('reports', ReportController::class)->name('reports');
+    Route::get('expenses/{transaction}/edit', [ExpenseController::class, 'edit'])->name('expenses.edit');
+    Route::put('expenses/{transaction}', [ExpenseController::class, 'update'])->name('expenses.update');
+    Route::delete('expenses/{transaction}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
     Route::get('add/income', [IncomeController::class, 'create'])->name('income.create');
     Route::post('income', [IncomeController::class, 'store'])->name('income.store');
+    Route::get('income/{transaction}/edit', [IncomeController::class, 'edit'])->name('income.edit');
+    Route::put('income/{transaction}', [IncomeController::class, 'update'])->name('income.update');
+    Route::delete('income/{transaction}', [IncomeController::class, 'destroy'])->name('income.destroy');
     Route::get('savings', [SavingsController::class, 'index'])->name('savings.index');
     Route::post('savings/accounts', [SavingsController::class, 'storeAccount'])->name('savings.accounts.store');
     Route::post('savings/entries', [SavingsController::class, 'storeEntry'])->name('savings.entries.store');
+    Route::get('savings/entries/{entry}/edit', [SavingsController::class, 'editEntry'])->name('savings.entries.edit');
+    Route::put('savings/entries/{entry}', [SavingsController::class, 'updateEntry'])->name('savings.entries.update');
+    Route::delete('savings/entries/{entry}', [SavingsController::class, 'destroyEntry'])->name('savings.entries.destroy');
     Route::get('debt', [DebtController::class, 'index'])->name('debt.index');
     Route::post('debt/accounts', [DebtController::class, 'storeAccount'])->name('debt.accounts.store');
     Route::post('debt/payments', [DebtController::class, 'storePayment'])->name('debt.payments.store');
+    Route::get('debt/payments/{payment}/edit', [DebtController::class, 'editPayment'])->name('debt.payments.edit');
+    Route::put('debt/payments/{payment}', [DebtController::class, 'updatePayment'])->name('debt.payments.update');
+    Route::delete('debt/payments/{payment}', [DebtController::class, 'destroyPayment'])->name('debt.payments.destroy');
     Route::get('goals', [GoalController::class, 'index'])->name('goals');
     Route::post('goals', [GoalController::class, 'store'])->name('goals.store');
     Route::post('goals/contributions', [GoalController::class, 'storeContribution'])->name('goals.contributions.store');

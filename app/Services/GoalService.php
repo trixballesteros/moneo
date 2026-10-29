@@ -15,18 +15,19 @@ class GoalService
         $goals = $user->goals()->with('contributions')->latest()->get();
 
         return [
-            'not_started' => $this->serializeGoals($goals->where('status', 'not_started')),
-            'ongoing' => $this->serializeGoals($goals->where('status', 'ongoing')),
-            'completed' => $this->serializeGoals($goals->where('status', 'completed')),
+            'not_started' => $this->serializeGoals($user, $goals->where('status', 'not_started')),
+            'ongoing' => $this->serializeGoals($user, $goals->where('status', 'ongoing')),
+            'completed' => $this->serializeGoals($user, $goals->where('status', 'completed')),
         ];
     }
 
-    /** @param Collection<int, Goal> $goals
+    /**
+     * @param  Collection<int, Goal>  $goals
      * @return array<int, array<string, mixed>>
      */
-    private function serializeGoals(Collection $goals): array
+    private function serializeGoals(User $user, Collection $goals): array
     {
-        return $goals->map(function (Goal $goal): array {
+        return $goals->map(function (Goal $goal) use ($user): array {
             $contributed = Money::sum(array_values($goal->contributions->pluck('amount')->map(fn ($amount): string => (string) $amount)->all()));
             $target = (string) $goal->target_amount;
             $progress = min(100, (Money::toCents($target) > 0
@@ -37,18 +38,18 @@ class GoalService
                 'id' => $goal->id,
                 'name' => $goal->name,
                 'target_amount' => $target,
-                'target_amount_formatted' => Money::formatPeso($target),
+                'target_amount_formatted' => $user->money($target),
                 'target_date' => $goal->target_date?->isoFormat('MMMM D, YYYY'),
                 'description' => $goal->description,
                 'status' => $goal->status,
                 'completed_at' => $goal->completed_at?->toDateString(),
                 'contributed' => $contributed,
-                'contributed_formatted' => Money::formatPeso($contributed),
+                'contributed_formatted' => $user->money($contributed),
                 'progress' => round($progress, 1),
                 'completion_image_url' => $goal->completion_image_path ? route('goals.image', $goal) : null,
                 'contributions' => $goal->contributions->sortByDesc('occurred_on')->values()->map(fn ($contribution): array => [
                     'id' => $contribution->id,
-                    'amount_formatted' => Money::formatPeso((string) $contribution->amount),
+                    'amount_formatted' => $user->money((string) $contribution->amount),
                     'occurred_on' => $contribution->occurred_on->isoFormat('MMMM D, YYYY'),
                     'note' => $contribution->note,
                 ])->all(),

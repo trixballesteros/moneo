@@ -24,5 +24,8 @@ class MoneyTest extends TestCase
     {
         $this->assertSame('₱0.00', Money::formatPeso('0'));
         $this->assertSame('₱1,250.50', Money::formatPeso('1250.50'));
+        $this->assertSame('$1,250.50', Money::format('1250.50', 'USD'));
+        $this->assertSame('€1,250.50', Money::format('1250.50', 'EUR'));
+        $this->assertSame(50, Money::heightPercent('50.00', 10000));
     }
 }

@@ -1,11 +1,11 @@
 <?php
 
+use App\Http\Controllers\DebtController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\SavingsController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
-use App\Http\Controllers\ExportController;
 use App\Http\Controllers\SettingsController;
-use App\Http\Controllers\SavingsController;
-use App\Http\Controllers\DebtController;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -21,7 +21,9 @@ Route::get('export', ExportController::class)->middleware('auth')->name('export'
 
 Route::middleware(['auth'])->group(function () {
     Route::post('settings/categories', [SettingsController::class, 'storeCategory'])->name('settings.categories.store');
+    Route::put('settings/categories/{category}', [SettingsController::class, 'updateCategory'])->name('settings.categories.update');
     Route::delete('settings/categories/{category}', [SettingsController::class, 'archiveCategory'])->name('settings.categories.archive');
+    Route::put('settings/currency', [SettingsController::class, 'updateCurrency'])->name('settings.currency.update');
     Route::post('settings/income-types', [SettingsController::class, 'storeIncomeType'])->name('settings.income-types.store');
     Route::delete('settings/income-types/{incomeType}', [SettingsController::class, 'archiveIncomeType'])->name('settings.income-types.archive');
     Route::get('settings/savings', [SavingsController::class, 'settings'])->name('settings.savings');

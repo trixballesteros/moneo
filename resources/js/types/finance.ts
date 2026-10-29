@@ -10,6 +10,7 @@ export type CategoryOption = {
 
 export type TodayExpense = {
     id: number;
+    kind?: 'expense';
     amount: string;
     amount_formatted: string;
     note: string | null;
@@ -18,6 +19,7 @@ export type TodayExpense = {
 
 export type TodayIncome = {
     id: number;
+    kind?: 'income';
     type: string;
     amount: string;
     amount_formatted: string;
@@ -26,6 +28,7 @@ export type TodayIncome = {
 
 export type TodayMoneyEntry = {
     id: number;
+    kind?: 'savings' | 'debt';
     account: string;
     amount: string;
     amount_formatted: string;

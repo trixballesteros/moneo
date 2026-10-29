@@ -12,11 +12,22 @@ import type { CategoryBucket, CategoryOption } from '@/types';
 
 const props = defineProps<{
     categories: CategoryOption[];
+    record?: {
+        id: number;
+        category_id: number | null;
+        amount: string;
+        note: string | null;
+        occurred_on: string;
+    } | null;
 }>();
 
 const page = usePage();
 const isGuest = computed(() => page.props.auth.user === null);
-const selectedCategory = ref<string | number | null>(null);
+const isEdit = computed(() => props.record != null);
+const selectedCategory = ref<string | number | null>(
+    props.record?.category_id ?? null,
+);
+const currencySymbol = computed(() => page.props.currency_symbol ?? '₱');
 
 const groupedCategories = computed(() => {
     const groups: {
@@ -35,15 +46,25 @@ const groupedCategories = computed(() => {
 
     return groups.filter((group) => group.items.length > 0);
 });
+
+const confirmVoid = (event: Event) => {
+    if (
+        !confirm(
+            'Void this expense? It will leave your history but disappear from totals.',
+        )
+    ) {
+        event.preventDefault();
+    }
+};
 </script>
 
 <template>
-    <Head title="Add expense" />
+    <Head :title="isEdit ? 'Edit expense' : 'Add expense'" />
 
     <div class="flex flex-col gap-6">
         <header class="space-y-1">
             <Link
-                :href="add()"
+                :href="isEdit ? '/today' : add()"
                 class="text-sm text-muted-foreground underline-offset-4 hover:underline"
             >
                 Back
@@ -51,7 +72,7 @@ const groupedCategories = computed(() => {
             <h1
                 class="font-hand text-3xl leading-tight text-moneo-deep-teal dark:text-moneo-warm-cream"
             >
-                Expense
+                {{ isEdit ? 'Edit expense' : 'Expense' }}
             </h1>
             <p class="text-sm text-muted-foreground">
                 Category, amount, optional note. That's it.
@@ -59,7 +80,11 @@ const groupedCategories = computed(() => {
         </header>
 
         <Form
-            v-bind="ExpenseController.store.form()"
+            v-bind="
+                isEdit && record
+                    ? { action: `/expenses/${record.id}`, method: 'put' }
+                    : ExpenseController.store.form()
+            "
             class="flex flex-col gap-6"
             v-slot="{ errors, processing }"
         >
@@ -113,7 +138,7 @@ const groupedCategories = computed(() => {
                         class="font-money text-3xl text-moneo-terracotta"
                         aria-hidden="true"
                     >
-                        ₱
+                        {{ currencySymbol }}
                     </span>
                     <Input
                         id="amount"
@@ -122,10 +147,23 @@ const groupedCategories = computed(() => {
                         autocomplete="off"
                         required
                         placeholder="0.00"
+                        :default-value="record?.amount"
                         class="h-auto border-0 bg-transparent px-0 font-money text-3xl shadow-none focus-visible:ring-0 md:text-3xl"
                     />
                 </div>
                 <InputError :message="errors.amount" />
+            </div>
+
+            <div v-if="isEdit" class="space-y-2">
+                <Label for="occurred_on">When?</Label>
+                <Input
+                    id="occurred_on"
+                    name="occurred_on"
+                    type="date"
+                    required
+                    :default-value="record?.occurred_on"
+                />
+                <InputError :message="errors.occurred_on" />
             </div>
 
             <div class="space-y-2">
@@ -136,6 +174,7 @@ const groupedCategories = computed(() => {
                     maxlength="255"
                     autocomplete="off"
                     placeholder="Coffee, jeep, leftover rice..."
+                    :default-value="record?.note ?? undefined"
                 />
                 <InputError :message="errors.note" />
             </div>
@@ -146,7 +185,19 @@ const groupedCategories = computed(() => {
                 :disabled="processing"
             >
                 <Spinner v-if="processing" />
-                Save
+                {{ isEdit ? 'Save changes' : 'Save' }}
+            </Button>
+        </Form>
+
+        <Form
+            v-if="record"
+            :action="`/expenses/${record.id}`"
+            method="delete"
+            class="border-t border-moneo-deep-teal/10 pt-4"
+            @submit="confirmVoid"
+        >
+            <Button type="submit" variant="ghost" class="text-moneo-terracotta">
+                Void expense
             </Button>
         </Form>
     </div>

@@ -111,25 +111,28 @@ const grouped = computed(() => {
                     {{ group.label }}
                 </h2>
                 <ul class="space-y-2">
-                    <li
-                        v-for="expense in group.items"
-                        :key="expense.id"
-                        class="flex items-baseline justify-between gap-4"
-                    >
-                        <div class="min-w-0">
-                            <p class="truncate font-medium">
-                                {{ expense.category.name }}
-                            </p>
+                    <li v-for="expense in group.items" :key="expense.id">
+                        <Link
+                            :href="`/expenses/${expense.id}/edit`"
+                            class="flex items-baseline justify-between gap-4"
+                        >
+                            <div class="min-w-0">
+                                <p class="truncate font-medium">
+                                    {{ expense.category.name }}
+                                </p>
+                                <p
+                                    v-if="expense.note"
+                                    class="truncate text-sm text-muted-foreground"
+                                >
+                                    {{ expense.note }}
+                                </p>
+                            </div>
                             <p
-                                v-if="expense.note"
-                                class="truncate text-sm text-muted-foreground"
+                                class="shrink-0 font-money text-moneo-terracotta"
                             >
-                                {{ expense.note }}
+                                {{ expense.amount_formatted }}
                             </p>
-                        </div>
-                        <p class="shrink-0 font-money text-moneo-terracotta">
-                            {{ expense.amount_formatted }}
-                        </p>
+                        </Link>
                     </li>
                 </ul>
             </div>
@@ -141,9 +144,10 @@ const grouped = computed(() => {
         >
             <div v-if="income.length" class="space-y-2">
                 <h2 class="font-hand text-xl text-moneo-muted-teal">Gains</h2>
-                <div
+                <Link
                     v-for="item in income"
                     :key="item.id"
+                    :href="`/income/${item.id}/edit`"
                     class="flex justify-between gap-4"
                 >
                     <span
@@ -157,7 +161,7 @@ const grouped = computed(() => {
                     <span class="font-money text-moneo-muted-teal">{{
                         item.amount_formatted
                     }}</span>
-                </div>
+                </Link>
             </div>
             <div v-if="savings.length" class="space-y-2">
                 <h2 class="font-hand text-xl text-moneo-olive-gray">
@@ -166,9 +170,10 @@ const grouped = computed(() => {
                         savings_total_formatted
                     }}</span>
                 </h2>
-                <div
+                <Link
                     v-for="item in savings"
                     :key="item.id"
+                    :href="`/savings/entries/${item.id}/edit`"
                     class="flex justify-between gap-4"
                 >
                     <span
@@ -180,7 +185,7 @@ const grouped = computed(() => {
                         ></span
                     >
                     <span class="font-money">{{ item.amount_formatted }}</span>
-                </div>
+                </Link>
             </div>
             <div v-if="debt.length" class="space-y-2">
                 <h2 class="font-hand text-xl text-moneo-olive-gray">
@@ -189,9 +194,10 @@ const grouped = computed(() => {
                         debt_total_formatted
                     }}</span>
                 </h2>
-                <div
+                <Link
                     v-for="item in debt"
                     :key="item.id"
+                    :href="`/debt/payments/${item.id}/edit`"
                     class="flex justify-between gap-4"
                 >
                     <span
@@ -205,7 +211,7 @@ const grouped = computed(() => {
                     <span class="font-money text-moneo-terracotta">{{
                         item.amount_formatted
                     }}</span>
-                </div>
+                </Link>
             </div>
         </section>
     </div>

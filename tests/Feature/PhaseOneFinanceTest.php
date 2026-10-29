@@ -171,4 +171,121 @@ class PhaseOneFinanceTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_savings_index_includes_dated_entry_history(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->savingsAccounts()->create([
+            'name' => 'BPI',
+            'starting_balance' => '1000.00',
+        ]);
+        $account->entries()->create([
+            'amount' => '250.00',
+            'occurred_on' => now()->toDateString(),
+            'note' => 'Payday stash',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('savings.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('savings/Index')
+                ->where('accounts.0.balance', '1250.00')
+                ->where('accounts.0.entries.0.amount', '250.00')
+                ->where('accounts.0.entries.0.note', 'Payday stash'));
+    }
+
+    public function test_users_can_edit_and_void_savings_entries(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->savingsAccounts()->create([
+            'name' => 'BPI',
+            'starting_balance' => '1000.00',
+        ]);
+        $entry = $account->entries()->create([
+            'amount' => '250.00',
+            'occurred_on' => now()->toDateString(),
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('savings.entries.update', $entry), [
+                'amount' => '300.00',
+                'occurred_on' => now()->toDateString(),
+                'note' => 'Adjusted',
+            ])
+            ->assertRedirect(route('savings.index'));
+
+        $this->assertSame('300.00', $entry->fresh()?->amount);
+
+        $this->actingAs($user)
+            ->delete(route('savings.entries.destroy', $entry))
+            ->assertRedirect(route('savings.index'));
+
+        $this->assertNotNull($entry->fresh()?->voided_at);
+
+        $this->actingAs($user)
+            ->get(route('savings.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('accounts.0.balance', '1000.00')
+                ->has('accounts.0.entries', 0));
+    }
+
+    public function test_users_can_edit_and_void_debt_payments(): void
+    {
+        $user = User::factory()->create();
+        $account = $user->debtAccounts()->create([
+            'name' => 'Credit Card',
+            'original_amount' => '10000.00',
+            'occurred_on' => now()->toDateString(),
+        ]);
+        $payment = $account->payments()->create([
+            'amount' => '1000.00',
+            'occurred_on' => now()->toDateString(),
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('debt.payments.update', $payment), [
+                'amount' => '1500.00',
+                'occurred_on' => now()->toDateString(),
+            ])
+            ->assertRedirect(route('debt.index'));
+
+        $this->actingAs($user)
+            ->get(route('debt.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('accounts.0.remaining', '8500.00')
+                ->where('accounts.0.payments.0.amount', '1500.00'));
+
+        $this->actingAs($user)
+            ->delete(route('debt.payments.destroy', $payment))
+            ->assertRedirect(route('debt.index'));
+
+        $this->actingAs($user)
+            ->get(route('debt.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('accounts.0.remaining', '10000.00')
+                ->has('accounts.0.payments', 0));
+    }
+
+    public function test_users_can_edit_income(): void
+    {
+        $user = User::factory()->create();
+        $transaction = $user->transactions()->create([
+            'type' => TransactionType::Income,
+            'income_type' => 'Salary',
+            'amount' => '1000.00',
+            'occurred_on' => now()->toDateString(),
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('income.update', $transaction), [
+                'income_type' => 'Salary',
+                'amount' => '1200.00',
+                'occurred_on' => now()->toDateString(),
+                'note' => 'Bonus',
+            ])
+            ->assertRedirect(route('today'));
+
+        $this->assertSame('1200.00', $transaction->fresh()?->amount);
+        $this->assertSame('Bonus', $transaction->fresh()?->note);
+    }
 }

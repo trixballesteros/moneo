@@ -8,7 +8,17 @@ import { Spinner } from '@/components/ui/spinner';
 import { add } from '@/routes';
 
 const props = defineProps<{
-    accounts: { id: number; name: string; balance_formatted: string }[];
+    accounts: {
+        id: number;
+        name: string;
+        balance_formatted: string;
+        entries?: {
+            id: number;
+            amount_formatted: string;
+            note: string | null;
+            occurred_on_label: string;
+        }[];
+    }[];
     manageOnly?: boolean;
 }>();
 </script>
@@ -36,12 +46,37 @@ const props = defineProps<{
             <div
                 v-for="account in accounts"
                 :key="account.id"
-                class="rounded-organic flex justify-between border border-moneo-deep-teal/10 bg-card px-4 py-3"
+                class="rounded-organic space-y-3 border border-moneo-deep-teal/10 bg-card px-4 py-3"
             >
-                <span>{{ account.name }}</span
-                ><span class="font-money text-moneo-muted-teal">{{
-                    account.balance_formatted
-                }}</span>
+                <div class="flex justify-between gap-4">
+                    <span>{{ account.name }}</span
+                    ><span class="font-money text-moneo-muted-teal">{{
+                        account.balance_formatted
+                    }}</span>
+                </div>
+                <ul
+                    v-if="!manageOnly && account.entries?.length"
+                    class="space-y-2 border-t border-moneo-deep-teal/10 pt-3"
+                >
+                    <li v-for="entry in account.entries" :key="entry.id">
+                        <Link
+                            :href="`/savings/entries/${entry.id}/edit`"
+                            class="flex justify-between gap-4 text-sm"
+                        >
+                            <span>
+                                {{ entry.occurred_on_label }}
+                                <span
+                                    v-if="entry.note"
+                                    class="block text-muted-foreground"
+                                    >{{ entry.note }}</span
+                                >
+                            </span>
+                            <span class="font-money">{{
+                                entry.amount_formatted
+                            }}</span>
+                        </Link>
+                    </li>
+                </ul>
             </div>
         </section>
         <Form

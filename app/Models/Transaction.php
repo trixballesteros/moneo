@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\VoidsRecords;
 use App\Enums\TransactionType;
 use Database\Factories\TransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,12 +14,13 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $user_id
- * @property int $category_id
+ * @property int|null $category_id
  * @property TransactionType $type
  * @property string|null $income_type
  * @property string $amount
  * @property Carbon $occurred_on
  * @property string|null $note
+ * @property Carbon|null $voided_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Category|null $category
@@ -28,7 +30,7 @@ use Illuminate\Support\Carbon;
 class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */
-    use HasFactory;
+    use HasFactory, VoidsRecords;
 
     /**
      * @return array<string, string>
@@ -39,6 +41,7 @@ class Transaction extends Model
             'type' => TransactionType::class,
             'amount' => 'decimal:2',
             'occurred_on' => 'date',
+            'voided_at' => 'datetime',
         ];
     }
 

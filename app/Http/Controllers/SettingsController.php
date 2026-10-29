@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CategoryBucket;
+use App\Enums\Currency;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\StoreIncomeTypeRequest;
+use App\Http\Requests\UpdateCategoryRequest;
+use App\Http\Requests\UpdateCurrencyRequest;
 use App\Models\Category;
 use App\Models\IncomeType;
 use Illuminate\Http\RedirectResponse;
@@ -16,10 +19,23 @@ class SettingsController extends Controller
 {
     public function index(Request $request): Response
     {
+        $user = $request->user();
+
         return Inertia::render('Settings', [
-            'categories' => $request->user()->categories()->active()->orderBy('bucket')->orderBy('name')->get(['id', 'name', 'bucket']),
-            'incomeTypes' => $request->user()->incomeTypes()->whereNull('archived_at')->orderBy('name')->get(['id', 'name']),
+            'categories' => $user->categories()->active()->orderBy('bucket')->orderBy('name')->get(['id', 'name', 'bucket'])
+                ->map(fn (Category $category): array => [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'bucket' => $category->bucket->value,
+                ])->values(),
+            'incomeTypes' => $user->incomeTypes()->whereNull('archived_at')->orderBy('name')->get(['id', 'name']),
             'buckets' => collect(CategoryBucket::cases())->map(fn (CategoryBucket $bucket): array => ['value' => $bucket->value, 'label' => $bucket->label()])->values(),
+            'currency' => $user->currency->value,
+            'currencies' => collect(Currency::cases())->map(fn (Currency $currency): array => [
+                'value' => $currency->value,
+                'label' => $currency->label(),
+                'symbol' => $currency->symbol(),
+            ])->values(),
         ]);
     }
 
@@ -27,6 +43,13 @@ class SettingsController extends Controller
     {
         $data = $request->validated();
         $request->user()->categories()->create($data);
+
+        return to_route('settings');
+    }
+
+    public function updateCategory(UpdateCategoryRequest $request, Category $category): RedirectResponse
+    {
+        $category->update($request->validated());
 
         return to_route('settings');
     }
@@ -50,6 +73,13 @@ class SettingsController extends Controller
     {
         abort_unless($incomeType->user_id === $request->user()->id, 403);
         $incomeType->update(['archived_at' => now()]);
+
+        return to_route('settings');
+    }
+
+    public function updateCurrency(UpdateCurrencyRequest $request): RedirectResponse
+    {
+        $request->user()->update($request->validated());
 
         return to_route('settings');
     }

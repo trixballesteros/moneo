@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Currency;
+use App\Enums\TransactionType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Tests\TestCase;
 
 class SettingsExportTest extends TestCase
@@ -55,6 +59,83 @@ class SettingsExportTest extends TestCase
             ]))
             ->assertOk()
             ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+
+    public function test_users_can_rename_a_category_and_change_its_bucket(): void
+    {
+        $user = User::factory()->create();
+        $category = $user->categories()->where('name', 'Food')->firstOrFail();
+
+        $this->actingAs($user)->put(route('settings.categories.update', $category), [
+            'name' => 'Meals',
+            'bucket' => 'wants',
+        ])->assertRedirect(route('settings'));
+
+        $category->refresh();
+        $this->assertSame('Meals', $category->name);
+        $this->assertSame('wants', $category->bucket->value);
+    }
+
+    public function test_users_can_change_display_currency(): void
+    {
+        $user = User::factory()->create();
+        $food = $user->categories()->where('name', 'Food')->firstOrFail();
+        $user->transactions()->create([
+            'category_id' => $food->id,
+            'type' => TransactionType::Expense,
+            'amount' => '100.00',
+            'occurred_on' => now()->toDateString(),
+        ]);
+
+        $this->actingAs($user)->put(route('settings.currency.update'), [
+            'currency' => 'USD',
+        ])->assertRedirect(route('settings'));
+
+        $this->assertSame(Currency::Usd, $user->fresh()?->currency);
+
+        $this->actingAs($user->fresh())->get(route('today'))
+            ->assertInertia(fn ($page) => $page
+                ->where('spending_total_formatted', '$100.00'));
+    }
+
+    public function test_export_includes_summary_and_income_sheets_and_skips_voided_rows(): void
+    {
+        $user = User::factory()->create();
+        $food = $user->categories()->where('name', 'Food')->firstOrFail();
+        $user->transactions()->create([
+            'category_id' => $food->id,
+            'type' => TransactionType::Expense,
+            'amount' => '80.00',
+            'occurred_on' => now()->toDateString(),
+        ]);
+        $voided = $user->transactions()->create([
+            'category_id' => $food->id,
+            'type' => TransactionType::Expense,
+            'amount' => '20.00',
+            'occurred_on' => now()->toDateString(),
+        ]);
+        $voided->void();
+        $user->transactions()->create([
+            'type' => TransactionType::Income,
+            'income_type' => 'Salary',
+            'amount' => '500.00',
+            'occurred_on' => now()->toDateString(),
+        ]);
+
+        $response = $this->actingAs($user)->get(route('export'));
+        $response->assertOk();
+        $file = $response->baseResponse;
+        $this->assertInstanceOf(BinaryFileResponse::class, $file);
+
+        $spreadsheet = IOFactory::load($file->getFile()->getPathname());
+        $this->assertSame(
+            ['Summary', 'Expenses', 'Income', 'Savings', 'Debt', 'Goals'],
+            $spreadsheet->getSheetNames(),
+        );
+        $this->assertEquals(500, $spreadsheet->getSheetByName('Summary')?->getCell('B3')->getValue());
+        $this->assertEquals(80, $spreadsheet->getSheetByName('Summary')?->getCell('B4')->getValue());
+        $this->assertEquals(80, $spreadsheet->getSheetByName('Expenses')?->getCell('D2')->getValue());
+        $this->assertSame('Salary', (string) $spreadsheet->getSheetByName('Income')?->getCell('B2')->getValue());
     }
 
     public function test_settings_account_pages_are_separate_from_add_activity_pages(): void
