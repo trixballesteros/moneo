@@ -16,6 +16,22 @@ export type TodayExpense = {
     category: CategoryOption;
 };
 
+export type TodayIncome = {
+    id: number;
+    type: string;
+    amount: string;
+    amount_formatted: string;
+    note: string | null;
+};
+
+export type TodayMoneyEntry = {
+    id: number;
+    account: string;
+    amount: string;
+    amount_formatted: string;
+    note: string | null;
+};
+
 export type TodayDate = {
     iso: string;
     weekday: string;

@@ -14,8 +14,9 @@ return new class extends Migration
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('category_id')->constrained()->restrictOnDelete();
+            $table->foreignId('category_id')->nullable()->constrained()->restrictOnDelete();
             $table->string('type');
+            $table->string('income_type')->nullable();
             $table->decimal('amount', 12, 2);
             $table->date('occurred_on');
             $table->string('note')->nullable();

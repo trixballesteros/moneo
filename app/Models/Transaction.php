@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property int $category_id
  * @property TransactionType $type
+ * @property string|null $income_type
  * @property string $amount
  * @property Carbon $occurred_on
  * @property string|null $note
@@ -23,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property-read Category $category
  * @property-read User $user
  */
-#[Fillable(['user_id', 'category_id', 'type', 'amount', 'occurred_on', 'note'])]
+#[Fillable(['user_id', 'category_id', 'type', 'income_type', 'amount', 'occurred_on', 'note'])]
 class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */

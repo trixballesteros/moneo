@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Actions\Finance\SeedDefaultCategories;
 use App\Models\Transaction;
-use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -19,8 +18,7 @@ class StoreExpenseRequest extends FormRequest
             return true;
         }
 
-        return $user instanceof User
-            && $user->can('create', Transaction::class);
+        return $user->can('create', Transaction::class);
     }
 
     /**
