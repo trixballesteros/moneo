@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Finance\PersistPendingExpense;
 use App\Actions\Finance\SeedDefaultCategories;
 use App\Enums\TransactionType;
 use App\Http\Requests\StoreExpenseRequest;
@@ -17,19 +18,35 @@ class ExpenseController extends Controller
     public function create(Request $request, SeedDefaultCategories $seedDefaultCategories): Response
     {
         $user = $request->user();
-        abort_unless($user !== null, 403);
 
-        $seedDefaultCategories->handle($user);
+        if ($user !== null) {
+            $seedDefaultCategories->handle($user);
+        }
 
         return Inertia::render('expenses/Create', [
-            'categories' => Category::optionsFor($user),
+            'categories' => $user === null
+                ? SeedDefaultCategories::options()
+                : Category::optionsFor($user),
         ]);
     }
 
     public function store(StoreExpenseRequest $request): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user !== null, 403);
+
+        if ($user === null) {
+            /** @var array{category_key: string, amount: string, note?: string|null, occurred_on?: string|null} $data */
+            $data = $request->validated();
+
+            session([PersistPendingExpense::SESSION_KEY => [
+                'category_key' => $data['category_key'],
+                'amount' => Money::normalize((string) $data['amount']),
+                'note' => $data['note'] ?? null,
+                'occurred_on' => $data['occurred_on'] ?? null,
+            ]]);
+
+            return redirect()->route('login');
+        }
 
         /** @var array{category_id: int, amount: string, note?: string|null, occurred_on?: string|null} $data */
         $data = $request->validated();

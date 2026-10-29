@@ -9,9 +9,11 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+import type { PendingExpense } from '@/types';
 
 defineProps<{
     passwordRules: string;
+    pendingExpense?: PendingExpense | null;
 }>();
 
 defineOptions({
@@ -24,6 +26,14 @@ defineOptions({
 
 <template>
     <Head title="Register" />
+
+    <p
+        v-if="pendingExpense"
+        class="mb-4 text-center text-sm text-muted-foreground"
+    >
+        Create an account to save your {{ pendingExpense.amount_formatted }}
+        {{ pendingExpense.category }} expense.
+    </p>
 
     <Form
         v-bind="store.form()"

@@ -2,8 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import MoneoIcon from '@/components/MoneoIcon.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
-import { add, goals, reports, today } from '@/routes';
-import { edit as editProfile } from '@/routes/profile';
+import { add, goals, reports, settings, today } from '@/routes';
 import { cn } from '@/lib/utils';
 
 const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
@@ -78,7 +77,7 @@ const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
             </Link>
 
             <Link
-                :href="editProfile()"
+                :href="settings()"
                 :class="
                     cn(
                         'flex min-h-11 flex-col items-center gap-0.5 px-1 text-[11px]',

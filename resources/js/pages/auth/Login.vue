@@ -16,6 +16,7 @@ import { request } from '@/routes/password';
 /* @chisel-passkeys */
 import PasskeyVerify from '@/components/PasskeyVerify.vue';
 /* @end-chisel-passkeys */
+import type { PendingExpense } from '@/types';
 
 defineOptions({
     layout: {
@@ -27,6 +28,7 @@ defineOptions({
 defineProps<{
     status?: string;
     canResetPassword: boolean;
+    pendingExpense?: PendingExpense | null;
 }>();
 </script>
 
@@ -39,6 +41,14 @@ defineProps<{
     >
         {{ status }}
     </div>
+
+    <p
+        v-if="pendingExpense"
+        class="mb-4 text-center text-sm text-muted-foreground"
+    >
+        Log in to save your {{ pendingExpense.amount_formatted }}
+        {{ pendingExpense.category }} expense.
+    </p>
 
     <!-- @chisel-passkeys -->
     <PasskeyVerify />

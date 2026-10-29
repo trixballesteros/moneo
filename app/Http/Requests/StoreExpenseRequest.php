@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Actions\Finance\SeedDefaultCategories;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -14,6 +15,10 @@ class StoreExpenseRequest extends FormRequest
     {
         $user = $this->user();
 
+        if ($user === null) {
+            return true;
+        }
+
         return $user instanceof User
             && $user->can('create', Transaction::class);
     }
@@ -23,7 +28,21 @@ class StoreExpenseRequest extends FormRequest
      */
     public function rules(): array
     {
+        $shared = [
+            'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
+            'note' => ['nullable', 'string', 'max:255'],
+            'occurred_on' => ['nullable', 'date'],
+        ];
+
+        if ($this->user() === null) {
+            return [
+                ...$shared,
+                'category_key' => ['required', 'string', Rule::in(SeedDefaultCategories::names())],
+            ];
+        }
+
         return [
+            ...$shared,
             'category_id' => [
                 'required',
                 'integer',
@@ -32,9 +51,6 @@ class StoreExpenseRequest extends FormRequest
                         ->whereNull('archived_at');
                 }),
             ],
-            'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
-            'note' => ['nullable', 'string', 'max:255'],
-            'occurred_on' => ['nullable', 'date'],
         ];
     }
 }

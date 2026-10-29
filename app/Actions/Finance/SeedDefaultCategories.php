@@ -27,6 +27,34 @@ class SeedDefaultCategories
         ];
     }
 
+    /**
+     * @return list<string>
+     */
+    public static function names(): array
+    {
+        return array_map(
+            fn (array $item): string => $item['name'],
+            self::defaults(),
+        );
+    }
+
+    /**
+     * @return list<array{id: null, key: string, name: string, bucket: string, bucket_label: string}>
+     */
+    public static function options(): array
+    {
+        return array_map(
+            fn (array $item): array => [
+                'id' => null,
+                'key' => $item['name'],
+                'name' => $item['name'],
+                'bucket' => $item['bucket']->value,
+                'bucket_label' => $item['bucket']->label(),
+            ],
+            self::defaults(),
+        );
+    }
+
     public function handle(User $user): void
     {
         if ($user->categories()->exists()) {

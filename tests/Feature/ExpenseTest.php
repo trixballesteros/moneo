@@ -13,12 +13,109 @@ class ExpenseTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_cannot_create_expenses(): void
+    public function test_guests_can_view_the_expense_form(): void
+    {
+        $this->get(route('expenses.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('expenses/Create')
+                ->has('categories', 11)
+                ->where('categories.0.id', null)
+                ->where('categories.0.key', 'Food'));
+    }
+
+    public function test_guest_save_stashes_a_draft_and_redirects_to_login(): void
     {
         $this->post(route('expenses.store'), [
-            'category_id' => 1,
+            'category_key' => 'Food',
+            'amount' => '450.50',
+            'note' => 'Lunch',
+        ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('pending_expense', function (array $pending): bool {
+                return $pending['category_key'] === 'Food'
+                    && $pending['amount'] === '450.50'
+                    && $pending['note'] === 'Lunch';
+            });
+
+        $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_login_screen_shows_the_pending_expense(): void
+    {
+        $this->post(route('expenses.store'), [
+            'category_key' => 'Food',
+            'amount' => '450.50',
+        ])->assertRedirect(route('login'));
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('auth/Login')
+                ->where('pendingExpense.category', 'Food')
+                ->where('pendingExpense.amount_formatted', '₱450.50'));
+    }
+
+    public function test_guest_draft_is_saved_after_login(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post(route('expenses.store'), [
+            'category_key' => 'Food',
+            'amount' => '450.50',
+            'note' => 'Lunch',
+        ])->assertRedirect(route('login'));
+
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect(route('today', absolute: false));
+
+        $this->assertAuthenticated();
+        $this->assertDatabaseCount('transactions', 1);
+
+        $transaction = $user->transactions()->first();
+
+        $this->assertNotNull($transaction);
+        $this->assertSame('450.50', $transaction->amount);
+        $this->assertSame('Lunch', $transaction->note);
+        $this->assertSame('Food', $transaction->category->name);
+        $this->assertNull(session('pending_expense'));
+    }
+
+    public function test_guest_draft_is_saved_after_registration(): void
+    {
+        $this->post(route('expenses.store'), [
+            'category_key' => 'Food',
             'amount' => '100.00',
         ])->assertRedirect(route('login'));
+
+        $this->post(route('register.store'), [
+            'name' => 'New User',
+            'email' => 'new@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertRedirect(route('today', absolute: false));
+
+        $this->assertAuthenticated();
+
+        $user = auth()->user();
+
+        $this->assertNotNull($user);
+        $this->assertSame(1, $user->transactions()->count());
+        $this->assertSame('100.00', $user->transactions()->first()?->amount);
+        $this->assertNull(session('pending_expense'));
+    }
+
+    public function test_guests_cannot_stash_an_unknown_category(): void
+    {
+        $this->post(route('expenses.store'), [
+            'category_key' => 'Not A Category',
+            'amount' => '100.00',
+        ])->assertSessionHasErrors('category_key');
+
+        $this->assertDatabaseCount('transactions', 0);
+        $this->assertNull(session('pending_expense'));
     }
 
     public function test_authenticated_users_can_view_the_expense_form(): void

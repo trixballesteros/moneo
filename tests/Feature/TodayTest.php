@@ -12,10 +12,15 @@ class TodayTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_are_redirected_to_the_login_page(): void
+    public function test_guests_see_an_empty_today_page(): void
     {
         $this->get(route('today'))
-            ->assertRedirect(route('login'));
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Today')
+                ->where('spending_total', '0.00')
+                ->where('spending_total_formatted', '₱0.00')
+                ->has('expenses', 0));
     }
 
     public function test_today_shows_an_empty_state_without_expenses(): void

@@ -12,9 +12,10 @@ class AddController extends Controller
     public function __invoke(Request $request, SeedDefaultCategories $seedDefaultCategories): Response
     {
         $user = $request->user();
-        abort_unless($user !== null, 403);
 
-        $seedDefaultCategories->handle($user);
+        if ($user !== null) {
+            $seedDefaultCategories->handle($user);
+        }
 
         return Inertia::render('Add');
     }

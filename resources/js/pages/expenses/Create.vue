@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import ExpenseController from '@/actions/App/Http/Controllers/ExpenseController';
 import InputError from '@/components/InputError.vue';
@@ -14,7 +14,9 @@ const props = defineProps<{
     categories: CategoryOption[];
 }>();
 
-const selectedCategoryId = ref<number | null>(null);
+const page = usePage();
+const isGuest = computed(() => page.props.auth.user === null);
+const selectedCategory = ref<string | number | null>(null);
 
 const groupedCategories = computed(() => {
     const groups: {
@@ -76,27 +78,30 @@ const groupedCategories = computed(() => {
                     <div class="flex flex-wrap gap-2">
                         <label
                             v-for="category in group.items"
-                            :key="category.id"
+                            :key="category.key"
                             :class="[
                                 'rounded-organic min-h-11 cursor-pointer border px-3 py-2 text-sm',
-                                selectedCategoryId === category.id
+                                selectedCategory ===
+                                (isGuest ? category.key : category.id)
                                     ? 'border-moneo-muted-teal bg-moneo-muted-teal text-moneo-warm-cream'
                                     : 'border-moneo-deep-teal/15 bg-card',
                             ]"
                         >
                             <input
-                                v-model="selectedCategoryId"
+                                v-model="selectedCategory"
                                 class="sr-only"
                                 type="radio"
-                                name="category_id"
-                                :value="category.id"
+                                :name="isGuest ? 'category_key' : 'category_id'"
+                                :value="isGuest ? category.key : category.id"
                                 required
                             />
                             {{ category.name }}
                         </label>
                     </div>
                 </div>
-                <InputError :message="errors.category_id" />
+                <InputError
+                    :message="errors.category_id || errors.category_key"
+                />
             </fieldset>
 
             <div class="space-y-2">

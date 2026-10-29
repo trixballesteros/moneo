@@ -13,10 +13,21 @@ class TodayController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        $user = $request->user();
-        abort_unless($user !== null, 403);
-
         $today = now()->toDateString();
+        $user = $request->user();
+
+        if ($user === null) {
+            return Inertia::render('Today', [
+                'date' => [
+                    'iso' => $today,
+                    'weekday' => now()->isoFormat('dddd'),
+                    'label' => now()->isoFormat('MMMM D, YYYY'),
+                ],
+                'spending_total' => '0.00',
+                'spending_total_formatted' => Money::formatPeso('0.00'),
+                'expenses' => [],
+            ]);
+        }
 
         $expenses = $user->transactions()
             ->with('category')
@@ -44,6 +55,7 @@ class TodayController extends Controller
                 'note' => $transaction->note,
                 'category' => [
                     'id' => $transaction->category->id,
+                    'key' => $transaction->category->name,
                     'name' => $transaction->category->name,
                     'bucket' => $transaction->category->bucket->value,
                     'bucket_label' => $transaction->category->bucket->label(),

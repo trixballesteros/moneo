@@ -64,7 +64,7 @@ class Category extends Model
     }
 
     /**
-     * @return list<array{id: int, name: string, bucket: string, bucket_label: string}>
+     * @return list<array{id: int, key: string, name: string, bucket: string, bucket_label: string}>
      */
     public static function optionsFor(User $user): array
     {
@@ -75,6 +75,7 @@ class Category extends Model
             ->get()
             ->map(fn (self $category): array => [
                 'id' => $category->id,
+                'key' => $category->name,
                 'name' => $category->name,
                 'bucket' => $category->bucket->value,
                 'bucket_label' => $category->bucket->label(),

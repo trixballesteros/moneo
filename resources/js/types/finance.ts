@@ -1,7 +1,8 @@
 export type CategoryBucket = 'needs' | 'wants';
 
 export type CategoryOption = {
-    id: number;
+    id: number | null;
+    key: string;
     name: string;
     bucket: CategoryBucket;
     bucket_label: string;
