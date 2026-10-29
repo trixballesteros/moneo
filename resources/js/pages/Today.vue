@@ -68,13 +68,17 @@ const grouped = computed(() => {
         </section>
 
         <section class="grid grid-cols-2 gap-3">
-            <div class="rounded-organic border border-moneo-deep-teal/10 bg-card px-4 py-3">
+            <div
+                class="rounded-organic border border-moneo-deep-teal/10 bg-card px-4 py-3"
+            >
                 <p class="text-xs text-muted-foreground">Money in</p>
                 <p class="mt-1 font-money text-lg text-moneo-muted-teal">
                     {{ income_total_formatted }}
                 </p>
             </div>
-            <div class="rounded-organic border border-moneo-deep-teal/10 bg-card px-4 py-3">
+            <div
+                class="rounded-organic border border-moneo-deep-teal/10 bg-card px-4 py-3"
+            >
                 <p class="text-xs text-muted-foreground">Net today</p>
                 <p class="mt-1 font-money text-lg text-moneo-deep-teal">
                     {{ net_total_formatted }}
@@ -131,26 +135,76 @@ const grouped = computed(() => {
             </div>
         </section>
 
-        <section v-if="income.length || savings.length || debt.length" class="space-y-5">
+        <section
+            v-if="income.length || savings.length || debt.length"
+            class="space-y-5"
+        >
             <div v-if="income.length" class="space-y-2">
                 <h2 class="font-hand text-xl text-moneo-muted-teal">Gains</h2>
-                <div v-for="item in income" :key="item.id" class="flex justify-between gap-4">
-                    <span>{{ item.type }}<span v-if="item.note" class="block text-sm text-muted-foreground">{{ item.note }}</span></span>
-                    <span class="font-money text-moneo-muted-teal">{{ item.amount_formatted }}</span>
+                <div
+                    v-for="item in income"
+                    :key="item.id"
+                    class="flex justify-between gap-4"
+                >
+                    <span
+                        >{{ item.type
+                        }}<span
+                            v-if="item.note"
+                            class="block text-sm text-muted-foreground"
+                            >{{ item.note }}</span
+                        ></span
+                    >
+                    <span class="font-money text-moneo-muted-teal">{{
+                        item.amount_formatted
+                    }}</span>
                 </div>
             </div>
             <div v-if="savings.length" class="space-y-2">
-                <h2 class="font-hand text-xl text-moneo-olive-gray">Savings <span class="font-sans text-sm text-muted-foreground">{{ savings_total_formatted }}</span></h2>
-                <div v-for="item in savings" :key="item.id" class="flex justify-between gap-4">
-                    <span>{{ item.account }}<span v-if="item.note" class="block text-sm text-muted-foreground">{{ item.note }}</span></span>
+                <h2 class="font-hand text-xl text-moneo-olive-gray">
+                    Savings
+                    <span class="font-sans text-sm text-muted-foreground">{{
+                        savings_total_formatted
+                    }}</span>
+                </h2>
+                <div
+                    v-for="item in savings"
+                    :key="item.id"
+                    class="flex justify-between gap-4"
+                >
+                    <span
+                        >{{ item.account
+                        }}<span
+                            v-if="item.note"
+                            class="block text-sm text-muted-foreground"
+                            >{{ item.note }}</span
+                        ></span
+                    >
                     <span class="font-money">{{ item.amount_formatted }}</span>
                 </div>
             </div>
             <div v-if="debt.length" class="space-y-2">
-                <h2 class="font-hand text-xl text-moneo-olive-gray">Debt <span class="font-sans text-sm text-muted-foreground">{{ debt_total_formatted }}</span></h2>
-                <div v-for="item in debt" :key="item.id" class="flex justify-between gap-4">
-                    <span>{{ item.account }}<span v-if="item.note" class="block text-sm text-muted-foreground">{{ item.note }}</span></span>
-                    <span class="font-money text-moneo-terracotta">{{ item.amount_formatted }}</span>
+                <h2 class="font-hand text-xl text-moneo-olive-gray">
+                    Debt
+                    <span class="font-sans text-sm text-muted-foreground">{{
+                        debt_total_formatted
+                    }}</span>
+                </h2>
+                <div
+                    v-for="item in debt"
+                    :key="item.id"
+                    class="flex justify-between gap-4"
+                >
+                    <span
+                        >{{ item.account
+                        }}<span
+                            v-if="item.note"
+                            class="block text-sm text-muted-foreground"
+                            >{{ item.note }}</span
+                        ></span
+                    >
+                    <span class="font-money text-moneo-terracotta">{{
+                        item.amount_formatted
+                    }}</span>
                 </div>
             </div>
         </section>

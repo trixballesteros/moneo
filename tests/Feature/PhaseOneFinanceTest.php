@@ -39,17 +39,17 @@ class PhaseOneFinanceTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-        ->post(route('income.store'), [
-            'income_type' => 'Salary',
-            'amount' => '1250.00',
-        ])
-        ->assertRedirect(route('today'));
+            ->post(route('income.store'), [
+                'income_type' => 'Salary',
+                'amount' => '1250.00',
+            ])
+            ->assertRedirect(route('today'));
 
         $this->assertDatabaseHas('transactions', [
-        'user_id' => $user->id,
-        'type' => TransactionType::Income->value,
-        'category_id' => null,
-        'amount' => '1250.00',
+            'user_id' => $user->id,
+            'type' => TransactionType::Income->value,
+            'category_id' => null,
+            'amount' => '1250.00',
         ]);
     }
 

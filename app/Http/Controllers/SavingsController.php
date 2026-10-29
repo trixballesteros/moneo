@@ -16,6 +16,16 @@ class SavingsController extends Controller
 {
     public function index(Request $request): Response
     {
+        return $this->renderIndex($request, false);
+    }
+
+    public function settings(Request $request): Response
+    {
+        return $this->renderIndex($request, true);
+    }
+
+    private function renderIndex(Request $request, bool $manageOnly): Response
+    {
         $accounts = $request->user()->savingsAccounts()->with('entries')->get()->map(fn (SavingsAccount $account): array => [
             'id' => $account->id,
             'name' => $account->name,
@@ -29,7 +39,10 @@ class SavingsController extends Controller
             ])),
         ])->values()->all();
 
-        return Inertia::render('savings/Index', ['accounts' => $accounts]);
+        return Inertia::render('savings/Index', [
+            'accounts' => $accounts,
+            'manageOnly' => $manageOnly,
+        ]);
     }
 
     public function storeAccount(StoreSavingsAccountRequest $request): RedirectResponse

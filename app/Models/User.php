@@ -48,9 +48,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            /* @chisel-2fa */
             'two_factor_confirmed_at' => 'datetime',
-            /* @end-chisel-2fa */
         ];
     }
 
@@ -84,5 +82,17 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function debtAccounts(): HasMany
     {
         return $this->hasMany(DebtAccount::class);
+    }
+
+    /** @return HasMany<Goal, $this> */
+    public function goals(): HasMany
+    {
+        return $this->hasMany(Goal::class);
+    }
+
+    /** @return HasMany<IncomeType, $this> */
+    public function incomeTypes(): HasMany
+    {
+        return $this->hasMany(IncomeType::class);
     }
 }

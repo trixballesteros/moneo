@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $note
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Category $category
+ * @property-read Category|null $category
  * @property-read User $user
  */
 #[Fillable(['user_id', 'category_id', 'type', 'income_type', 'amount', 'occurred_on', 'note'])]

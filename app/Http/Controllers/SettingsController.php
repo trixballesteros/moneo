@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\CategoryBucket;
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\StoreIncomeTypeRequest;
+use App\Models\Category;
+use App\Models\IncomeType;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class SettingsController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        return Inertia::render('Settings', [
+            'categories' => $request->user()->categories()->active()->orderBy('bucket')->orderBy('name')->get(['id', 'name', 'bucket']),
+            'incomeTypes' => $request->user()->incomeTypes()->whereNull('archived_at')->orderBy('name')->get(['id', 'name']),
+            'buckets' => collect(CategoryBucket::cases())->map(fn (CategoryBucket $bucket): array => ['value' => $bucket->value, 'label' => $bucket->label()])->values(),
+        ]);
+    }
+
+    public function storeCategory(StoreCategoryRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $request->user()->categories()->create($data);
+
+        return to_route('settings');
+    }
+
+    public function archiveCategory(Request $request, Category $category): RedirectResponse
+    {
+        abort_unless($category->user_id === $request->user()->id, 403);
+        $category->update(['archived_at' => now()]);
+
+        return to_route('settings');
+    }
+
+    public function storeIncomeType(StoreIncomeTypeRequest $request): RedirectResponse
+    {
+        $request->user()->incomeTypes()->create($request->validated());
+
+        return to_route('settings');
+    }
+
+    public function archiveIncomeType(Request $request, IncomeType $incomeType): RedirectResponse
+    {
+        abort_unless($incomeType->user_id === $request->user()->id, 403);
+        $incomeType->update(['archived_at' => now()]);
+
+        return to_route('settings');
+    }
+}

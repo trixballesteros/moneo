@@ -16,6 +16,16 @@ class DebtController extends Controller
 {
     public function index(Request $request): Response
     {
+        return $this->renderIndex($request, false);
+    }
+
+    public function settings(Request $request): Response
+    {
+        return $this->renderIndex($request, true);
+    }
+
+    private function renderIndex(Request $request, bool $manageOnly): Response
+    {
         $accounts = $request->user()->debtAccounts()->with('payments')->get()->map(function (DebtAccount $account): array {
             $paid = Money::sum(array_values($account->payments->map(fn (DebtPayment $payment): string => (string) $payment->amount)->all()));
             $remaining = Money::fromCents(Money::toCents($account->original_amount) - Money::toCents($paid));
@@ -28,7 +38,10 @@ class DebtController extends Controller
             ];
         })->values()->all();
 
-        return Inertia::render('debt/Index', ['accounts' => $accounts]);
+        return Inertia::render('debt/Index', [
+            'accounts' => $accounts,
+            'manageOnly' => $manageOnly,
+        ]);
     }
 
     public function storeAccount(StoreDebtAccountRequest $request): RedirectResponse

@@ -14,7 +14,7 @@ class IncomeController extends Controller
     public function create(): Response
     {
         return Inertia::render('income/Create', [
-            'types' => ['Salary', 'Sideline', 'Other Income'],
+            'types' => auth()->user()->incomeTypes()->whereNull('archived_at')->orderBy('name')->pluck('name')->values(),
         ]);
     }
 

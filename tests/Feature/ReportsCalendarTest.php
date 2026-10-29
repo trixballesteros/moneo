@@ -1,0 +1,89 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\TransactionType;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class ReportsCalendarTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_monthly_report_aggregates_server_side_financial_activity(): void
+    {
+        $user = User::factory()->create();
+        $category = $user->categories()->where('name', 'Food')->firstOrFail();
+        $user->transactions()->create([
+            'category_id' => $category->id, 'type' => TransactionType::Expense,
+            'amount' => '450.00', 'occurred_on' => '2026-10-10',
+        ]);
+        $user->transactions()->create([
+            'type' => TransactionType::Income, 'income_type' => 'Salary',
+            'amount' => '5000.00', 'occurred_on' => '2026-10-10',
+        ]);
+
+        $this->actingAs($user)->get(route('reports', ['period' => 'monthly', 'date' => '2026-10']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Reports')
+                ->where('report.totals.expenses', '450.00')
+                ->where('report.totals.income', '5000.00')
+                ->where('report.totals.net', '4550.00')
+                ->where('report.breakdown.1.label', 'Week 2')
+                ->where('report.categories.0.name', 'Food'));
+    }
+
+    public function test_calendar_can_show_a_selected_day_activity_breakdown(): void
+    {
+        $user = User::factory()->create();
+        $category = $user->categories()->where('name', 'Food')->firstOrFail();
+        $user->transactions()->create([
+            'category_id' => $category->id, 'type' => TransactionType::Expense,
+            'amount' => '120.00', 'occurred_on' => '2026-10-23',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('calendar', [
+            'month' => '2026-10', 'date' => '2026-10-23',
+        ]));
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('Calendar')
+            ->where('calendar.label', 'October 2026')
+            ->where('calendar.days.22.expense_level', 'average')
+            ->where('activity.totals.expenses', '120.00')
+            ->where('activity.expenses.0.category', 'Food'));
+    }
+
+    public function test_annual_report_uses_monthly_spending_breakdown(): void
+    {
+        $user = User::factory()->create();
+        $category = $user->categories()->where('name', 'Food')->firstOrFail();
+        $user->transactions()->create([
+            'category_id' => $category->id, 'type' => TransactionType::Expense,
+            'amount' => '450.00', 'occurred_on' => '2026-10-10',
+        ]);
+
+        $this->actingAs($user)->get(route('reports', ['period' => 'annual', 'date' => '2026-10-29']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('report.label', 'Year 2026')
+                ->where('report.breakdown.9.label', 'Oct')
+                ->where('report.breakdown.9.spending', '450.00'));
+    }
+
+    public function test_reports_and_calendar_require_authentication(): void
+    {
+        $this->get(route('reports'))->assertRedirect(route('login'));
+        $this->get(route('calendar'))->assertRedirect(route('login'));
+    }
+
+    public function test_reports_default_to_weekly_period(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('reports'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Reports')
+                ->where('selected_period', 'weekly'));
+    }
+}
