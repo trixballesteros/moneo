@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CompleteGoalRequest;
 use App\Http\Requests\StoreGoalContributionRequest;
+use App\Http\Requests\UpdateGoalContributionRequest;
 use App\Http\Requests\StoreGoalRequest;
 use App\Models\Goal;
+use App\Models\GoalContribution;
 use App\Services\GoalService;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
@@ -75,6 +77,29 @@ class GoalController extends Controller
         ]);
 
         return to_route('goals')->with('success', 'Goal completed. Keep this win close.');
+    }
+
+    public function updateContribution(UpdateGoalContributionRequest $request, GoalContribution $contribution): RedirectResponse
+    {
+        abort_if($contribution->voided_at !== null, 404);
+        $data = $request->validated();
+        $contribution->update([
+            'amount' => Money::normalize((string) $data['amount']),
+            'occurred_on' => $data['occurred_on'],
+            'note' => $data['note'] ?? null,
+        ]);
+
+        return to_route('goals');
+    }
+
+    public function destroyContribution(Request $request, GoalContribution $contribution): RedirectResponse
+    {
+        $contribution->load('goal');
+        abort_unless($contribution->goal->user_id === $request->user()->id, 403);
+        abort_if($contribution->voided_at !== null, 404);
+        $contribution->update(['voided_at' => now()]);
+
+        return to_route('goals');
     }
 
     public function image(Request $request, Goal $goal): BinaryFileResponse

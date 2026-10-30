@@ -12,7 +12,7 @@ class GoalService
     /** @return array<string, array<int, array<string, mixed>>> */
     public function grouped(User $user): array
     {
-        $goals = $user->goals()->with('contributions')->latest()->get();
+        $goals = $user->goals()->with(['contributions' => fn ($query) => $query->whereNull('voided_at')])->latest()->get();
 
         return [
             'not_started' => $this->serializeGoals($user, $goals->where('status', 'not_started')),

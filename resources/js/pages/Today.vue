@@ -86,7 +86,15 @@ const grouped = computed(() => {
             </div>
         </section>
 
-        <div v-if="expenses.length === 0" class="space-y-3 pt-4">
+        <div
+            v-if="
+                expenses.length === 0 &&
+                income.length === 0 &&
+                savings.length === 0 &&
+                debt.length === 0
+            "
+            class="space-y-3 pt-4"
+        >
             <p
                 class="font-hand text-2xl text-moneo-deep-teal dark:text-moneo-warm-cream"
             >
@@ -103,7 +111,7 @@ const grouped = computed(() => {
             </Link>
         </div>
 
-        <section v-else class="space-y-6">
+        <section v-if="expenses.length" class="space-y-6">
             <div v-for="group in grouped" :key="group.bucket" class="space-y-2">
                 <h2
                     class="font-hand text-xl text-moneo-olive-gray dark:text-moneo-muted-sage"

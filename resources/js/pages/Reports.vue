@@ -55,6 +55,9 @@ type Report = {
         debt?: string;
         debt_formatted?: string;
         debt_height_pct?: number;
+        income?: string;
+        income_formatted?: string;
+        income_height_pct?: number;
     }[];
     categories: { name: string; amount: string; amount_formatted: string }[];
     daily: DailyReport | null;
@@ -63,6 +66,7 @@ type Report = {
 const props = defineProps<{
     report: Report;
     selected_period: string;
+    selected_metric: string;
     anchor_date: string;
 }>();
 
@@ -102,8 +106,11 @@ const shiftDate = (date: string, amount: number, period: string): string => {
     ].join('-');
 };
 
-const reportUrl = (period: string, date: string) =>
-    `/reports?period=${period}&date=${date}`;
+const reportUrl = (
+    period: string,
+    date: string,
+    metric = props.selected_metric,
+) => `/reports?period=${period}&date=${date}&metric=${metric}`;
 
 const drillPeriod = computed(() => {
     if (props.selected_period === 'annual') {
@@ -117,36 +124,38 @@ const drillPeriod = computed(() => {
     return 'daily';
 });
 
-const series = [
-    {
-        key: 'needs' as const,
-        label: 'Needs',
-        color: 'bg-moneo-muted-sage',
-        height: 'needs_height_pct' as const,
-        formatted: 'needs_formatted' as const,
-    },
-    {
-        key: 'wants' as const,
-        label: 'Wants',
-        color: 'bg-moneo-terracotta',
-        height: 'wants_height_pct' as const,
-        formatted: 'wants_formatted' as const,
-    },
-    {
-        key: 'savings' as const,
-        label: 'Savings',
-        color: 'bg-moneo-muted-teal',
-        height: 'savings_height_pct' as const,
-        formatted: 'savings_formatted' as const,
-    },
-    {
-        key: 'debt' as const,
-        label: 'Debt',
-        color: 'bg-moneo-deep-teal',
-        height: 'debt_height_pct' as const,
-        formatted: 'debt_formatted' as const,
-    },
-];
+const annualMetric = computed(() => {
+    const metrics = {
+        spending: {
+            label: 'Spending',
+            color: 'bg-moneo-terracotta',
+            height: 'spending_height_pct',
+            formatted: 'spending_formatted',
+        },
+        income: {
+            label: 'Income',
+            color: 'bg-moneo-muted-teal',
+            height: 'income_height_pct',
+            formatted: 'income_formatted',
+        },
+        savings: {
+            label: 'Savings',
+            color: 'bg-moneo-muted-sage',
+            height: 'savings_height_pct',
+            formatted: 'savings_formatted',
+        },
+        debt: {
+            label: 'Debt',
+            color: 'bg-moneo-deep-teal',
+            height: 'debt_height_pct',
+            formatted: 'debt_formatted',
+        },
+    } as const;
+    return (
+        metrics[props.selected_metric as keyof typeof metrics] ??
+        metrics.spending
+    );
+});
 </script>
 
 <template>
@@ -252,19 +261,21 @@ const series = [
 
         <section v-if="selected_period === 'annual'" class="space-y-3">
             <h2 class="font-hand text-xl text-moneo-olive-gray">
-                Needs, wants, savings, and debt by month
+                {{ annualMetric.label }} by month
             </h2>
-            <div class="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                <span
-                    v-for="item in series"
-                    :key="item.key"
-                    class="inline-flex items-center gap-1"
+            <div class="flex flex-wrap gap-2">
+                <Link
+                    v-for="metric in ['spending', 'income', 'savings', 'debt']"
+                    :key="metric"
+                    :href="reportUrl('annual', anchor_date, metric)"
+                    :class="[
+                        'rounded-organic border px-3 py-1 text-xs capitalize',
+                        selected_metric === metric
+                            ? 'bg-moneo-muted-teal text-moneo-warm-cream'
+                            : 'bg-card',
+                    ]"
+                    >{{ metric }}</Link
                 >
-                    <i
-                        :class="['inline-block size-2 rounded-sm', item.color]"
-                    />
-                    {{ item.label }}
-                </span>
             </div>
             <div
                 class="flex items-end justify-between gap-1 overflow-x-auto pb-1"
@@ -277,14 +288,12 @@ const series = [
                 >
                     <div class="flex h-28 items-end gap-0.5">
                         <span
-                            v-for="bar in series"
-                            :key="bar.key"
-                            class="w-1.5 rounded-t-sm"
-                            :class="bar.color"
+                            class="w-3 rounded-t-sm"
+                            :class="annualMetric.color"
                             :style="{
-                                height: `${item[bar.height] ?? 0}%`,
+                                height: `${item[annualMetric.height] ?? 0}%`,
                             }"
-                            :title="`${bar.label} ${item[bar.formatted] ?? ''}`"
+                            :title="`${annualMetric.label} ${item[annualMetric.formatted] ?? ''}`"
                         />
                     </div>
                     <span class="text-[10px] text-muted-foreground">{{

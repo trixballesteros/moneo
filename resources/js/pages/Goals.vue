@@ -372,17 +372,24 @@ const sections = [
                                 :key="contribution.id"
                                 class="flex justify-between gap-4"
                             >
-                                <span
-                                    >{{ contribution.occurred_on
-                                    }}<small
-                                        v-if="contribution.note"
-                                        class="block text-muted-foreground"
-                                        >{{ contribution.note }}</small
-                                    ></span
-                                >
-                                <span class="font-money">{{
-                                    contribution.amount_formatted
-                                }}</span>
+                                <span>{{ contribution.occurred_on }}</span>
+                                <span class="flex items-center gap-2">
+                                    <span class="font-money">{{
+                                        contribution.amount_formatted
+                                    }}</span>
+                                    <Form
+                                        :action="`/goals/contributions/${contribution.id}`"
+                                        method="delete"
+                                    >
+                                        <button
+                                            type="submit"
+                                            class="text-xs text-moneo-terracotta"
+                                            :aria-label="`Void contribution from ${contribution.occurred_on}`"
+                                        >
+                                            Void
+                                        </button>
+                                    </Form>
+                                </span>
                             </li>
                         </ul>
                     </details>

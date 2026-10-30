@@ -25,6 +25,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('settings/categories/{category}', [SettingsController::class, 'archiveCategory'])->name('settings.categories.archive');
     Route::put('settings/currency', [SettingsController::class, 'updateCurrency'])->name('settings.currency.update');
     Route::post('settings/income-types', [SettingsController::class, 'storeIncomeType'])->name('settings.income-types.store');
+    Route::put('settings/income-types/{incomeType}', [SettingsController::class, 'updateIncomeType'])->name('settings.income-types.update');
     Route::delete('settings/income-types/{incomeType}', [SettingsController::class, 'archiveIncomeType'])->name('settings.income-types.archive');
     Route::get('settings/savings', [SavingsController::class, 'settings'])->name('settings.savings');
     Route::get('settings/debt', [DebtController::class, 'settings'])->name('settings.debt');

@@ -28,12 +28,16 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('income/{transaction}', [IncomeController::class, 'destroy'])->name('income.destroy');
     Route::get('savings', [SavingsController::class, 'index'])->name('savings.index');
     Route::post('savings/accounts', [SavingsController::class, 'storeAccount'])->name('savings.accounts.store');
+    Route::put('savings/accounts/{account}', [SavingsController::class, 'updateAccount'])->name('savings.accounts.update');
+    Route::delete('savings/accounts/{account}', [SavingsController::class, 'archiveAccount'])->name('savings.accounts.archive');
     Route::post('savings/entries', [SavingsController::class, 'storeEntry'])->name('savings.entries.store');
     Route::get('savings/entries/{entry}/edit', [SavingsController::class, 'editEntry'])->name('savings.entries.edit');
     Route::put('savings/entries/{entry}', [SavingsController::class, 'updateEntry'])->name('savings.entries.update');
     Route::delete('savings/entries/{entry}', [SavingsController::class, 'destroyEntry'])->name('savings.entries.destroy');
     Route::get('debt', [DebtController::class, 'index'])->name('debt.index');
     Route::post('debt/accounts', [DebtController::class, 'storeAccount'])->name('debt.accounts.store');
+    Route::put('debt/accounts/{account}', [DebtController::class, 'updateAccount'])->name('debt.accounts.update');
+    Route::delete('debt/accounts/{account}', [DebtController::class, 'archiveAccount'])->name('debt.accounts.archive');
     Route::post('debt/payments', [DebtController::class, 'storePayment'])->name('debt.payments.store');
     Route::get('debt/payments/{payment}/edit', [DebtController::class, 'editPayment'])->name('debt.payments.edit');
     Route::put('debt/payments/{payment}', [DebtController::class, 'updatePayment'])->name('debt.payments.update');
@@ -41,6 +45,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('goals', [GoalController::class, 'index'])->name('goals');
     Route::post('goals', [GoalController::class, 'store'])->name('goals.store');
     Route::post('goals/contributions', [GoalController::class, 'storeContribution'])->name('goals.contributions.store');
+    Route::put('goals/contributions/{contribution}', [GoalController::class, 'updateContribution'])->name('goals.contributions.update');
+    Route::delete('goals/contributions/{contribution}', [GoalController::class, 'destroyContribution'])->name('goals.contributions.destroy');
     Route::post('goals/{goal}/complete', [GoalController::class, 'complete'])->name('goals.complete');
     Route::get('goals/{goal}/image', [GoalController::class, 'image'])->name('goals.image');
 });

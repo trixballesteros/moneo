@@ -11,6 +11,7 @@ const props = defineProps<{
     accounts: {
         id: number;
         name: string;
+        starting_balance: string;
         balance_formatted: string;
         entries?: {
             id: number;
@@ -53,6 +54,39 @@ const props = defineProps<{
                     ><span class="font-money text-moneo-muted-teal">{{
                         account.balance_formatted
                     }}</span>
+                </div>
+                <div v-if="manageOnly" class="flex gap-2 border-t pt-3">
+                    <Form
+                        :action="`/savings/accounts/${account.id}`"
+                        method="put"
+                        class="flex flex-1 gap-2"
+                    >
+                        <Input
+                            name="name"
+                            :default-value="account.name"
+                            required
+                            aria-label="Account name"
+                        />
+                        <Input
+                            name="starting_balance"
+                            :default-value="account.starting_balance"
+                            required
+                            inputmode="decimal"
+                            aria-label="Starting balance"
+                        />
+                        <Button type="submit" variant="outline">Save</Button>
+                    </Form>
+                    <Form
+                        :action="`/savings/accounts/${account.id}`"
+                        method="delete"
+                    >
+                        <Button
+                            type="submit"
+                            variant="ghost"
+                            class="text-moneo-terracotta"
+                            >Archive</Button
+                        >
+                    </Form>
                 </div>
                 <ul
                     v-if="!manageOnly && account.entries?.length"

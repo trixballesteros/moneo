@@ -73,7 +73,7 @@ class FinanceReportService
     /**
      * @return array<string, mixed>
      */
-    public function period(User $user, string $period, CarbonImmutable $date): array
+    public function period(User $user, string $period, CarbonImmutable $date, string $metric = 'spending'): array
     {
         [$start, $end] = match ($period) {
             'weekly' => [$date->startOfWeek(), $date->endOfWeek()],
@@ -107,7 +107,7 @@ class FinanceReportService
         if ($period === 'monthly') {
             $breakdown = $this->monthlyBreakdown($user, $start, $expenses);
         } elseif ($period === 'annual') {
-            $breakdown = $this->annualBreakdown($user, $start, $expenses, $savings, $debt);
+            $breakdown = $this->annualBreakdown($user, $start, $expenses, $income, $savings, $debt);
         } else {
             $breakdown = $this->withSpendingHeights($breakdown);
         }
@@ -226,19 +226,21 @@ class FinanceReportService
 
     /**
      * @param  Collection<int, Transaction>  $expenses
-     * @param  Collection<int, SavingsEntry>  $savings
+     * @param  Collection<int, Transaction> $income
+     * @param  Collection<int, SavingsEntry> $savings
      * @param  Collection<int, DebtPayment>  $debt
      * @return list<array<string, mixed>>
      */
-    private function annualBreakdown(User $user, CarbonImmutable $start, Collection $expenses, Collection $savings, Collection $debt): array
+    private function annualBreakdown(User $user, CarbonImmutable $start, Collection $expenses, Collection $income, Collection $savings, Collection $debt): array
     {
-        $months = collect(range(1, 12))->map(function (int $month) use ($user, $start, $expenses, $savings, $debt): array {
+        $months = collect(range(1, 12))->map(function (int $month) use ($user, $start, $expenses, $income, $savings, $debt): array {
             $monthStart = $start->setMonth($month);
             $monthExpenses = $expenses->filter(fn (Transaction $item): bool => $item->occurred_on->month === $month);
             $needs = $this->sum($monthExpenses->filter(fn (Transaction $item): bool => $item->category?->bucket === CategoryBucket::Needs)->pluck('amount'));
             $wants = $this->sum($monthExpenses->filter(fn (Transaction $item): bool => $item->category?->bucket === CategoryBucket::Wants)->pluck('amount'));
             $savingsAmount = $this->sum($savings->filter(fn (SavingsEntry $item): bool => $item->occurred_on->month === $month)->pluck('amount'));
             $debtAmount = $this->sum($debt->filter(fn (DebtPayment $item): bool => $item->occurred_on->month === $month)->pluck('amount'));
+            $incomeAmount = $this->sum($income->filter(fn (Transaction $item): bool => $item->occurred_on->month === $month)->pluck('amount'));
             $spending = Money::sum([$needs, $wants]);
 
             return [
@@ -254,6 +256,8 @@ class FinanceReportService
                 'savings_formatted' => $user->money($savingsAmount),
                 'debt' => $debtAmount,
                 'debt_formatted' => $user->money($debtAmount),
+                'income' => $incomeAmount,
+                'income_formatted' => $user->money($incomeAmount),
             ];
         })->all();
 
@@ -265,6 +269,7 @@ class FinanceReportService
                 Money::toCents($month['wants']),
                 Money::toCents($month['savings']),
                 Money::toCents($month['debt']),
+                Money::toCents($month['income']),
             );
         }
 
@@ -273,6 +278,7 @@ class FinanceReportService
             $month['wants_height_pct'] = Money::heightPercent($month['wants'], $maxCents);
             $month['savings_height_pct'] = Money::heightPercent($month['savings'], $maxCents);
             $month['debt_height_pct'] = Money::heightPercent($month['debt'], $maxCents);
+            $month['income_height_pct'] = Money::heightPercent($month['income'], $maxCents);
 
             return $month;
         }, $months));

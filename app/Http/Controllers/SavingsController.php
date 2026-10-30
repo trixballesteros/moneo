@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreSavingsAccountRequest;
 use App\Http\Requests\StoreSavingsEntryRequest;
 use App\Http\Requests\UpdateSavingsEntryRequest;
+use App\Http\Requests\UpdateSavingsAccountRequest;
 use App\Models\SavingsAccount;
 use App\Models\SavingsEntry;
 use App\Support\Money;
@@ -29,7 +30,7 @@ class SavingsController extends Controller
     private function renderIndex(Request $request, bool $manageOnly): Response
     {
         $user = $request->user();
-        $accounts = $user->savingsAccounts()
+        $accounts = $user->savingsAccounts()->whereNull('archived_at')
             ->with(['entries' => fn (HasMany $query) => $query->whereNull('voided_at')->orderByDesc('occurred_on')->orderByDesc('id')])
             ->get()
             ->map(function (SavingsAccount $account) use ($user): array {
@@ -41,6 +42,7 @@ class SavingsController extends Controller
                 return [
                     'id' => $account->id,
                     'name' => $account->name,
+                    'starting_balance' => (string) $account->starting_balance,
                     'balance' => $balance,
                     'balance_formatted' => $user->money($balance),
                     'entries' => $account->entries->map(fn (SavingsEntry $entry): array => [
@@ -58,6 +60,28 @@ class SavingsController extends Controller
             'accounts' => $accounts,
             'manageOnly' => $manageOnly,
         ]);
+    }
+
+    public function updateAccount(UpdateSavingsAccountRequest $request, SavingsAccount $account): RedirectResponse
+    {
+        abort_unless($account->user_id === $request->user()->id, 403);
+        abort_if($account->archived_at !== null, 404);
+        $data = $request->validated();
+        $account->update([
+            'name' => $data['name'],
+            'starting_balance' => Money::normalize((string) $data['starting_balance']),
+        ]);
+
+        return to_route('settings.savings');
+    }
+
+    public function archiveAccount(Request $request, SavingsAccount $account): RedirectResponse
+    {
+        abort_unless($account->user_id === $request->user()->id, 403);
+        abort_if($account->archived_at !== null, 404);
+        $account->update(['archived_at' => now()]);
+
+        return to_route('settings.savings');
     }
 
     public function storeAccount(StoreSavingsAccountRequest $request): RedirectResponse

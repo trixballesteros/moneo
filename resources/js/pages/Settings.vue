@@ -270,9 +270,28 @@ const exportUrl = computed(() => {
                     <span
                         v-for="type in incomeTypes"
                         :key="type.id"
-                        class="rounded-organic bg-moneo-muted-teal/15 px-3 py-1 text-sm"
+                        class="rounded-organic flex items-center gap-1 bg-moneo-muted-teal/15 px-3 py-1 text-sm"
                     >
-                        {{ type.name }}
+                        <Form
+                            :action="`/settings/income-types/${type.id}`"
+                            method="put"
+                            class="flex items-center gap-1"
+                        >
+                            <Input
+                                name="name"
+                                :default-value="type.name"
+                                class="h-7 w-32"
+                                required
+                                aria-label="Income type name"
+                            />
+                            <button
+                                type="submit"
+                                class="text-moneo-muted-teal"
+                                :aria-label="`Save ${type.name}`"
+                            >
+                                ✓
+                            </button>
+                        </Form>
                         <Form
                             :action="`/settings/income-types/${type.id}`"
                             method="delete"

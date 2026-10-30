@@ -107,7 +107,7 @@ const monthUrl = (offset: number) => {
             <Link
                 v-for="day in calendar.days"
                 :key="day.date"
-                :href="`/reports?period=daily&date=${day.date}`"
+                :href="`/calendar?month=${calendar.month}&date=${day.date}`"
                 class="rounded-organic min-h-16 border p-2 text-left"
                 :class="{
                     'border-moneo-deep-teal/10 bg-card':

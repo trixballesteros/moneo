@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreDebtAccountRequest;
 use App\Http\Requests\StoreDebtPaymentRequest;
 use App\Http\Requests\UpdateDebtPaymentRequest;
+use App\Http\Requests\UpdateDebtAccountRequest;
 use App\Models\DebtAccount;
 use App\Models\DebtPayment;
 use App\Support\Money;
@@ -29,7 +30,7 @@ class DebtController extends Controller
     private function renderIndex(Request $request, bool $manageOnly): Response
     {
         $user = $request->user();
-        $accounts = $user->debtAccounts()
+        $accounts = $user->debtAccounts()->whereNull('archived_at')
             ->with(['payments' => fn (HasMany $query) => $query->whereNull('voided_at')->orderByDesc('occurred_on')->orderByDesc('id')])
             ->get()
             ->map(function (DebtAccount $account) use ($user): array {
@@ -39,6 +40,7 @@ class DebtController extends Controller
                 return [
                     'id' => $account->id,
                     'name' => $account->name,
+                    'original_amount' => (string) $account->original_amount,
                     'remaining' => $remaining,
                     'remaining_formatted' => $user->money($remaining),
                     'payments' => $account->payments->map(fn (DebtPayment $payment): array => [
@@ -56,6 +58,28 @@ class DebtController extends Controller
             'accounts' => $accounts,
             'manageOnly' => $manageOnly,
         ]);
+    }
+
+    public function updateAccount(UpdateDebtAccountRequest $request, DebtAccount $account): RedirectResponse
+    {
+        abort_unless($account->user_id === $request->user()->id, 403);
+        abort_if($account->archived_at !== null, 404);
+        $data = $request->validated();
+        $account->update([
+            'name' => $data['name'],
+            'original_amount' => Money::normalize((string) $data['original_amount']),
+        ]);
+
+        return to_route('settings.debt');
+    }
+
+    public function archiveAccount(Request $request, DebtAccount $account): RedirectResponse
+    {
+        abort_unless($account->user_id === $request->user()->id, 403);
+        abort_if($account->archived_at !== null, 404);
+        $account->update(['archived_at' => now()]);
+
+        return to_route('settings.debt');
     }
 
     public function storeAccount(StoreDebtAccountRequest $request): RedirectResponse

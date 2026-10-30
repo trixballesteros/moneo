@@ -16,12 +16,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['user_id', 'name', 'starting_balance'])]
+#[Fillable(['user_id', 'name', 'starting_balance', 'archived_at'])]
 class SavingsAccount extends Model
 {
     protected function casts(): array
     {
-        return ['starting_balance' => 'decimal:2'];
+        return ['starting_balance' => 'decimal:2', 'archived_at' => 'datetime'];
     }
 
     /** @return BelongsTo<User, $this> */

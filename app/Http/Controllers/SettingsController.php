@@ -8,6 +8,7 @@ use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\StoreIncomeTypeRequest;
 use App\Http\Requests\UpdateCategoryRequest;
 use App\Http\Requests\UpdateCurrencyRequest;
+use App\Http\Requests\UpdateIncomeTypeRequest;
 use App\Models\Category;
 use App\Models\IncomeType;
 use Illuminate\Http\RedirectResponse;
@@ -73,6 +74,15 @@ class SettingsController extends Controller
     {
         abort_unless($incomeType->user_id === $request->user()->id, 403);
         $incomeType->update(['archived_at' => now()]);
+
+        return to_route('settings');
+    }
+
+    public function updateIncomeType(UpdateIncomeTypeRequest $request, IncomeType $incomeType): RedirectResponse
+    {
+        abort_unless($incomeType->user_id === $request->user()->id, 403);
+        abort_if($incomeType->archived_at !== null, 404);
+        $incomeType->update($request->validated());
 
         return to_route('settings');
     }

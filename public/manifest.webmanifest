@@ -1,0 +1,17 @@
+{
+    "name": "Moneo",
+    "short_name": "Moneo",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#f1d49a",
+    "theme_color": "#416b66",
+    "description": "A simple, action-first personal finance tracker.",
+    "icons": [
+        {
+            "src": "/apple-touch-icon.png",
+            "sizes": "180x180",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}
