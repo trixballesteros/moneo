@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import MoneoIcon from '@/components/MoneoIcon.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { add, goals, reports, settings, today } from '@/routes';
 import { cn } from '@/lib/utils';
 
 const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
+const isAddActive = computed(() => isCurrentUrl(add()));
+
+const activeNavItemClass =
+    '-mt-7 flex size-16 flex-col items-center justify-center gap-0.5 rounded-organic-plus bg-moneo-muted-teal px-1 text-moneo-warm-cream shadow-paper dark:text-moneo-warm-cream';
+const inactiveNavItemClass =
+    'flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 text-[11px] text-moneo-olive-gray';
 </script>
 
 <template>
@@ -20,14 +27,17 @@ const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
                 :class="
                     cn(
                         'flex min-h-11 flex-col items-center gap-0.5 px-1 text-[11px]',
-                        isCurrentUrl(reports())
-                            ? 'text-moneo-muted-teal dark:text-moneo-muted-sage'
-                            : 'text-moneo-olive-gray',
+                        isCurrentOrParentUrl(reports())
+                            ? activeNavItemClass
+                            : inactiveNavItemClass,
                     )
                 "
             >
-                <MoneoIcon name="reports" />
-                <span>Reports</span>
+                <MoneoIcon
+                    name="reports"
+                    :class="isCurrentOrParentUrl(reports()) ? 'size-7' : ''"
+                />
+                <span v-if="!isCurrentOrParentUrl(reports())">Reports</span>
             </Link>
 
             <Link
@@ -35,14 +45,17 @@ const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
                 :class="
                     cn(
                         'flex min-h-11 flex-col items-center gap-0.5 px-1 text-[11px]',
-                        isCurrentUrl(today())
-                            ? 'text-moneo-muted-teal dark:text-moneo-muted-sage'
-                            : 'text-moneo-olive-gray',
+                        isCurrentOrParentUrl(today())
+                            ? activeNavItemClass
+                            : inactiveNavItemClass,
                     )
                 "
             >
-                <MoneoIcon name="today" />
-                <span>Today</span>
+                <MoneoIcon
+                    name="today"
+                    :class="isCurrentOrParentUrl(today()) ? 'size-7' : ''"
+                />
+                <span v-if="!isCurrentOrParentUrl(today())">Today</span>
             </Link>
 
             <div class="flex justify-center">
@@ -50,14 +63,20 @@ const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
                     :href="add()"
                     :class="
                         cn(
-                            'rounded-organic-plus shadow-paper -mt-7 flex size-16 items-center justify-center bg-moneo-muted-teal text-moneo-warm-cream',
-                            isCurrentOrParentUrl(add()) &&
-                                'ring-2 ring-moneo-deep-teal/30 dark:ring-moneo-warm-cream/30',
+                            'transition-colors',
+                            isAddActive
+                                ? `${activeNavItemClass} ring-2 ring-moneo-deep-teal/30 dark:ring-moneo-warm-cream/30`
+                                : inactiveNavItemClass,
                         )
                     "
                     aria-label="Add"
                 >
-                    <span class="font-hand text-4xl leading-none">+</span>
+                    <span
+                        class="font-hand leading-none"
+                        :class="isAddActive ? 'text-4xl' : 'text-2xl'"
+                        >+</span
+                    >
+                    <span v-if="!isAddActive">Add</span>
                 </Link>
             </div>
 
@@ -66,14 +85,17 @@ const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
                 :class="
                     cn(
                         'flex min-h-11 flex-col items-center gap-0.5 px-1 text-[11px]',
-                        isCurrentUrl(goals())
-                            ? 'text-moneo-muted-teal dark:text-moneo-muted-sage'
-                            : 'text-moneo-olive-gray',
+                        isCurrentOrParentUrl(goals())
+                            ? activeNavItemClass
+                            : inactiveNavItemClass,
                     )
                 "
             >
-                <MoneoIcon name="goals" />
-                <span>Goals</span>
+                <MoneoIcon
+                    name="goals"
+                    :class="isCurrentOrParentUrl(goals()) ? 'size-7' : ''"
+                />
+                <span v-if="!isCurrentOrParentUrl(goals())">Goals</span>
             </Link>
 
             <Link
@@ -82,13 +104,17 @@ const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
                     cn(
                         'flex min-h-11 flex-col items-center gap-0.5 px-1 text-[11px]',
                         isCurrentOrParentUrl('/settings')
-                            ? 'text-moneo-muted-teal dark:text-moneo-muted-sage'
-                            : 'text-moneo-olive-gray',
+                            ? activeNavItemClass
+                            : inactiveNavItemClass,
                     )
                 "
             >
-                <MoneoIcon name="settings" class="size-5" />
-                <span>Settings</span>
+                <MoneoIcon
+                    name="settings"
+                    class="size-5"
+                    :class="isCurrentOrParentUrl('/settings') ? 'size-7' : ''"
+                />
+                <span v-if="!isCurrentOrParentUrl('/settings')">Settings</span>
             </Link>
         </div>
     </nav>
