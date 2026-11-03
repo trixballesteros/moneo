@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import InputError from '@/components/InputError.vue';
 import NaiveIcon from '@/components/icons/NaiveIcon.vue';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,8 @@ const props = defineProps<{
         completed: Goal[];
     };
 }>();
+const page = usePage();
+const isAuthenticated = computed(() => page.props.auth.user !== null);
 
 const hasGoals = computed(() =>
     Object.values(props.goals).some((goals) => goals.length > 0),
@@ -65,14 +67,7 @@ const sections = [
 
     <div class="flex flex-col gap-8">
         <header class="flex items-start justify-between gap-4">
-            <div>
-                <Link
-                    :href="add()"
-                    class="flex items-center gap-1 text-sm text-muted-foreground hover:underline"
-                >
-                    <NaiveIcon name="arrow-left" class="size-4" />
-                    <span>Back</span>
-                </Link>
+            <div>   
                 <h1
                     class="mt-1 font-hand text-3xl text-moneo-deep-teal dark:text-moneo-warm-cream"
                 >
@@ -85,6 +80,7 @@ const sections = [
         </header>
 
         <section
+            v-if="isAuthenticated"
             class="rounded-organic border border-moneo-deep-teal/10 bg-card p-4"
         >
             <button
@@ -105,7 +101,7 @@ const sections = [
             </button>
             <Transition name="goal-collapse">
                 <Form
-                    v-if="startGoalOpen"
+                    v-if="isAuthenticated && startGoalOpen"
                     id="start-goal-form"
                     action="/goals"
                     method="post"
@@ -299,7 +295,7 @@ const sections = [
                         </div>
 
                         <Form
-                            v-if="section.key !== 'completed'"
+                            v-if="isAuthenticated && section.key !== 'completed'"
                             action="/goals/contributions"
                             method="post"
                             class="space-y-3 border-t border-moneo-deep-teal/10 pt-4"
@@ -340,6 +336,7 @@ const sections = [
 
                         <Form
                             v-if="
+                                isAuthenticated &&
                                 section.key === 'ongoing' &&
                                 goal.progress >= 100
                             "

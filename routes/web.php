@@ -15,9 +15,10 @@ Route::get('/', AddController::class)->name('home');
 Route::get('add', AddController::class)->name('add');
 Route::get('add/expense', [ExpenseController::class, 'create'])->name('expenses.create');
 Route::post('expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+Route::get('reports', ReportController::class)->name('reports');
+Route::get('goals', [GoalController::class, 'index'])->name('goals');
 Route::middleware('auth')->group(function (): void {
     Route::get('calendar', CalendarController::class)->name('calendar');
-    Route::get('reports', ReportController::class)->name('reports');
     Route::get('expenses/{transaction}/edit', [ExpenseController::class, 'edit'])->name('expenses.edit');
     Route::put('expenses/{transaction}', [ExpenseController::class, 'update'])->name('expenses.update');
     Route::delete('expenses/{transaction}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
@@ -42,7 +43,6 @@ Route::middleware('auth')->group(function (): void {
     Route::get('debt/payments/{payment}/edit', [DebtController::class, 'editPayment'])->name('debt.payments.edit');
     Route::put('debt/payments/{payment}', [DebtController::class, 'updatePayment'])->name('debt.payments.update');
     Route::delete('debt/payments/{payment}', [DebtController::class, 'destroyPayment'])->name('debt.payments.destroy');
-    Route::get('goals', [GoalController::class, 'index'])->name('goals');
     Route::post('goals', [GoalController::class, 'store'])->name('goals.store');
     Route::post('goals/contributions', [GoalController::class, 'storeContribution'])->name('goals.contributions.store');
     Route::put('goals/contributions/{contribution}', [GoalController::class, 'updateContribution'])->name('goals.contributions.update');

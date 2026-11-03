@@ -7,7 +7,7 @@ import { add, goals, reports, settings, today } from '@/routes';
 import { cn } from '@/lib/utils';
 
 const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
-const isAddActive = computed(() => isCurrentUrl(add()));
+const isAddActive = computed(() => isCurrentUrl(add()) || isCurrentUrl('/'));
 
 const activeNavItemClass =
     '-mt-7 flex size-16 flex-col items-center justify-center gap-0.5 rounded-organic-plus bg-moneo-muted-teal px-1 text-moneo-warm-cream shadow-paper dark:text-moneo-warm-cream';

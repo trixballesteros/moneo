@@ -19,11 +19,34 @@ class ReportController extends Controller
         $date = $this->date($request->string('date')->toString());
 
         return Inertia::render('Reports', [
-            'report' => $reports->period($request->user(), $period, $date, $metric),
+            'report' => $request->user()
+                ? $reports->period($request->user(), $period, $date, $metric)
+                : $this->guestReport($period, $date),
             'selected_period' => $period,
             'selected_metric' => $metric,
             'anchor_date' => $date->toDateString(),
         ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function guestReport(string $period, CarbonImmutable $date): array
+    {
+        return [
+            'period' => $period,
+            'label' => $date->isoFormat($period === 'daily' ? 'MMMM D, YYYY' : 'MMMM YYYY'),
+            'start' => $date->toDateString(),
+            'end' => $date->toDateString(),
+            'totals' => [
+                'income_formatted' => '₱0.00',
+                'expenses_formatted' => '₱0.00',
+                'savings_formatted' => '₱0.00',
+                'debt_formatted' => '₱0.00',
+                'net_formatted' => '₱0.00',
+            ],
+            'breakdown' => [],
+            'categories' => [],
+            'daily' => null,
+        ];
     }
 
     private function date(string $value): CarbonImmutable

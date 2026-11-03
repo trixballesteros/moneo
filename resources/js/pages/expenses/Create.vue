@@ -88,7 +88,7 @@ const confirmVoid = (event: Event) => {
             class="flex flex-col gap-6"
             v-slot="{ errors, processing }"
         >
-            <fieldset class="space-y-3">
+            <fieldset class="flex min-h-[38vh] flex-1 flex-col space-y-4">
                 <legend class="text-sm font-medium">What was it?</legend>
                 <div
                     v-for="group in groupedCategories"
@@ -100,12 +100,12 @@ const confirmVoid = (event: Event) => {
                     >
                         {{ group.label }}
                     </p>
-                    <div class="flex flex-wrap gap-2">
+                    <div class="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-3">
                         <label
                             v-for="category in group.items"
                             :key="category.key"
                             :class="[
-                                'rounded-organic min-h-11 cursor-pointer border px-3 py-2 text-sm',
+                                'rounded-organic flex min-h-16 cursor-pointer items-center justify-center border px-3 py-3 text-center text-base transition-colors',
                                 selectedCategory ===
                                 (isGuest ? category.key : category.id)
                                     ? 'border-moneo-muted-teal bg-moneo-muted-teal text-moneo-warm-cream'

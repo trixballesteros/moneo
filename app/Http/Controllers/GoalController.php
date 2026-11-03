@@ -21,7 +21,11 @@ class GoalController extends Controller
 {
     public function index(Request $request, GoalService $goals): Response
     {
-        return Inertia::render('Goals', ['goals' => $goals->grouped($request->user())]);
+        return Inertia::render('Goals', [
+            'goals' => $request->user()
+                ? $goals->grouped($request->user())
+                : ['not_started' => [], 'ongoing' => [], 'completed' => []],
+        ]);
     }
 
     public function store(StoreGoalRequest $request): RedirectResponse

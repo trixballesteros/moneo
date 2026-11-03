@@ -28,7 +28,7 @@ const icons: Record<IconName, NaiveIconName> = {
     expense: 'shopping-bag',
     income: 'arrow-up',
     savings: 'credit-card',
-    debt: 'credit-card',
+    debt: 'arrow-down',
 };
 </script>
 
