@@ -14,10 +14,13 @@ class GoalService
     {
         $goals = $user->goals()->with(['contributions' => fn ($query) => $query->whereNull('voided_at')])->latest()->get();
 
+        $active = $goals->whereNull('archived_at');
+
         return [
-            'not_started' => $this->serializeGoals($user, $goals->where('status', 'not_started')),
-            'ongoing' => $this->serializeGoals($user, $goals->where('status', 'ongoing')),
-            'completed' => $this->serializeGoals($user, $goals->where('status', 'completed')),
+            'archived' => $this->serializeGoals($user, $goals->whereNotNull('archived_at')),
+            'not_started' => $this->serializeGoals($user, $active->where('status', 'not_started')),
+            'ongoing' => $this->serializeGoals($user, $active->where('status', 'ongoing')),
+            'completed' => $this->serializeGoals($user, $active->where('status', 'completed')),
         ];
     }
 
@@ -39,6 +42,7 @@ class GoalService
                 'name' => $goal->name,
                 'target_amount' => $target,
                 'target_amount_formatted' => $user->money($target),
+                'target_date_iso' => $goal->target_date?->toDateString(),
                 'target_date' => $goal->target_date?->isoFormat('MMMM D, YYYY'),
                 'description' => $goal->description,
                 'status' => $goal->status,

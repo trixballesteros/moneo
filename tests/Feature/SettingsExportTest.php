@@ -76,26 +76,27 @@ class SettingsExportTest extends TestCase
         $this->assertSame('wants', $category->bucket->value);
     }
 
-    public function test_users_can_change_display_currency(): void
+    public function test_currency_can_be_selected_before_recording_activity(): void
     {
         $user = User::factory()->create();
-        $food = $user->categories()->where('name', 'Food')->firstOrFail();
-        $user->transactions()->create([
-            'category_id' => $food->id,
-            'type' => TransactionType::Expense,
-            'amount' => '100.00',
-            'occurred_on' => now()->toDateString(),
-        ]);
 
-        $this->actingAs($user)->put(route('settings.currency.update'), [
-            'currency' => 'USD',
-        ])->assertRedirect(route('settings'));
+        $this->actingAs($user)->put(route('settings.currency.update'), ['currency' => 'USD'])
+            ->assertRedirect(route('settings'));
 
         $this->assertSame(Currency::Usd, $user->fresh()?->currency);
+    }
 
-        $this->actingAs($user->fresh())->get(route('today'))
-            ->assertInertia(fn ($page) => $page
-                ->where('spending_total_formatted', '$100.00'));
+    public function test_existing_activity_cannot_be_relabelled_in_another_currency(): void
+    {
+        $user = User::factory()->create();
+        $user->savingsAccounts()->create(['name' => 'Savings', 'starting_balance' => '100.00']);
+
+        $this->actingAs($user)->from(route('settings'))
+            ->put(route('settings.currency.update'), ['currency' => 'USD'])
+            ->assertRedirect(route('settings'))
+            ->assertSessionHasErrors('currency');
+
+        $this->assertSame(Currency::Php, $user->fresh()?->currency);
     }
 
     public function test_export_includes_summary_and_income_sheets_and_skips_voided_rows(): void

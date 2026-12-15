@@ -23,7 +23,7 @@ class StoreGoalContributionRequest extends FormRequest
             'goal_id' => [
                 'required',
                 'integer',
-                Rule::exists('goals', 'id')->where(fn ($query) => $query->where('user_id', $this->user()?->id)),
+                Rule::exists('goals', 'id')->where(fn ($query) => $query->where('user_id', $this->user()?->id)->whereNull('archived_at')),
             ],
             'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
             'occurred_on' => ['nullable', 'date'],

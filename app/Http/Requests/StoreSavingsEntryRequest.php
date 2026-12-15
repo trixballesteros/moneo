@@ -23,9 +23,10 @@ class StoreSavingsEntryRequest extends FormRequest
             'savings_account_id' => [
                 'required',
                 'integer',
-                Rule::exists('savings_accounts', 'id')->where(fn ($query) => $query->where('user_id', $this->user()?->id)),
+                Rule::exists('savings_accounts', 'id')->where(fn ($query) => $query->where('user_id', $this->user()?->id)->whereNull('archived_at')),
             ],
             'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
+            'direction' => ['sometimes', 'in:deposit,withdrawal'],
             'note' => ['nullable', 'string', 'max:255'],
             'occurred_on' => ['nullable', 'date'],
         ];

@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreSavingsAccountRequest;
 use App\Http\Requests\StoreSavingsEntryRequest;
-use App\Http\Requests\UpdateSavingsEntryRequest;
 use App\Http\Requests\UpdateSavingsAccountRequest;
+use App\Http\Requests\UpdateSavingsEntryRequest;
 use App\Models\SavingsAccount;
 use App\Models\SavingsEntry;
+use App\Support\FinanceDate;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -98,12 +100,15 @@ class SavingsController extends Controller
     public function storeEntry(StoreSavingsEntryRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $account = SavingsAccount::query()->whereKey($data['savings_account_id'])->firstOrFail();
-        $account->entries()->create([
-            'amount' => Money::normalize((string) $data['amount']),
-            'occurred_on' => $data['occurred_on'] ?? now()->toDateString(),
-            'note' => $data['note'] ?? null,
-        ]);
+        DB::transaction(function () use ($request, $data): void {
+            $account = $request->user()->savingsAccounts()->whereNull('archived_at')
+                ->whereKey($data['savings_account_id'])->lockForUpdate()->firstOrFail();
+            $account->entries()->create([
+                'amount' => Money::normalize((($data['direction'] ?? 'deposit') === 'withdrawal' ? '-' : '').$data['amount']),
+                'occurred_on' => $data['occurred_on'] ?? FinanceDate::now()->toDateString(),
+                'note' => $data['note'] ?? null,
+            ]);
+        });
 
         return to_route('today');
     }
@@ -118,7 +123,8 @@ class SavingsController extends Controller
             'entry' => [
                 'id' => $entry->id,
                 'account' => $entry->account->name,
-                'amount' => (string) $entry->amount,
+                'amount' => ltrim((string) $entry->amount, '-'),
+                'direction' => Money::toCents((string) $entry->amount) < 0 ? 'withdrawal' : 'deposit',
                 'note' => $entry->note,
                 'occurred_on' => $entry->occurred_on->toDateString(),
             ],
@@ -130,8 +136,11 @@ class SavingsController extends Controller
         abort_if($entry->voided_at !== null, 404);
 
         $data = $request->validated();
+        $withdrawal = isset($data['direction'])
+            ? $data['direction'] === 'withdrawal'
+            : Money::toCents((string) $entry->amount) < 0;
         $entry->update([
-            'amount' => Money::normalize((string) $data['amount']),
+            'amount' => Money::normalize(($withdrawal ? '-' : '').$data['amount']),
             'occurred_on' => $data['occurred_on'],
             'note' => $data['note'] ?? null,
         ]);

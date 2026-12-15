@@ -71,9 +71,7 @@ const monthUrl = (offset: number) => {
         <header class="flex items-center justify-between gap-4">
             <div>
                 <p class="text-sm text-muted-foreground">Financial activity</p>
-                <h1
-                    class="font-hand text-3xl text-moneo-deep-teal dark:text-moneo-warm-cream"
-                >
+                <h1 class="font-hand text-3xl text-foreground">
                     {{ calendar.label }}
                 </h1>
             </div>
@@ -110,13 +108,11 @@ const monthUrl = (offset: number) => {
                 :href="`/calendar?month=${calendar.month}&date=${day.date}`"
                 class="rounded-organic min-h-16 border p-2 text-left"
                 :class="{
-                    'border-moneo-deep-teal/10 bg-card':
-                        day.expense_level === 'none',
-                    'border-moneo-muted-sage bg-moneo-muted-sage/45':
-                        day.expense_level === 'low',
-                    'border-moneo-warm-cream bg-moneo-warm-cream/75':
+                    'border-border bg-card': day.expense_level === 'none',
+                    'border-border bg-primary/10': day.expense_level === 'low',
+                    'border-border bg-primary/20':
                         day.expense_level === 'average',
-                    'border-moneo-terracotta/50 bg-moneo-terracotta/35':
+                    'border-destructive/50 bg-destructive/35':
                         day.expense_level === 'high',
                 }"
             >
@@ -126,32 +122,30 @@ const monthUrl = (offset: number) => {
         <section class="flex flex-wrap gap-3 text-xs text-muted-foreground">
             <span
                 ><i
-                    class="mr-1 inline-block size-3 rounded-full bg-moneo-muted-sage/70"
+                    class="mr-1 inline-block size-3 rounded-full bg-primary/10"
                 />Low</span
             >
             <span
                 ><i
-                    class="mr-1 inline-block size-3 rounded-full bg-moneo-warm-cream"
+                    class="mr-1 inline-block size-3 rounded-full bg-primary/20"
                 />Average</span
             >
             <span
                 ><i
-                    class="mr-1 inline-block size-3 rounded-full bg-moneo-terracotta/60"
+                    class="mr-1 inline-block size-3 rounded-full bg-destructive/35"
                 />High</span
             >
         </section>
 
         <section
             v-if="activity"
-            class="rounded-organic space-y-4 border border-moneo-deep-teal/10 bg-card p-4"
+            class="rounded-organic space-y-4 border border-border bg-card p-4"
         >
             <header>
                 <p class="text-sm text-muted-foreground">
                     {{ activity.weekday }}
                 </p>
-                <h2
-                    class="font-hand text-2xl text-moneo-deep-teal dark:text-moneo-warm-cream"
-                >
+                <h2 class="font-hand text-2xl text-foreground">
                     {{ activity.label }}
                 </h2>
             </header>
@@ -167,7 +161,7 @@ const monthUrl = (offset: number) => {
                         class="block text-muted-foreground"
                         >{{ item.note }}</small
                     ></span
-                ><span class="font-money text-moneo-terracotta">{{
+                ><span class="font-money text-destructive">{{
                     item.amount_formatted
                 }}</span>
             </div>
@@ -183,7 +177,7 @@ const monthUrl = (offset: number) => {
                         class="block text-muted-foreground"
                         >{{ item.note }}</small
                     ></span
-                ><span class="font-money text-moneo-muted-teal">{{
+                ><span class="font-money text-positive">{{
                     item.amount_formatted
                 }}</span>
             </div>
@@ -201,7 +195,7 @@ const monthUrl = (offset: number) => {
                 class="flex justify-between gap-4"
             >
                 <span>{{ item.account }}</span
-                ><span class="font-money text-moneo-terracotta">{{
+                ><span class="font-money text-destructive">{{
                     item.amount_formatted
                 }}</span>
             </div>

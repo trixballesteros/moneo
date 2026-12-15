@@ -17,32 +17,44 @@ export type NaiveIconName =
     | 'chevron-left'
     | 'chevron-right'
     | 'chevron-up'
+    | 'chevrons-up-down'
+    | 'circle'
     | 'close'
     | 'copy'
     | 'credit-card'
     | 'edit'
     | 'ellipsis'
-    | 'eye-off'
     | 'eye'
+    | 'eye-off'
     | 'folder'
     | 'grid'
     | 'home'
+    | 'info'
     | 'key'
     | 'lock'
+    | 'log-out'
     | 'menu'
     | 'minus'
+    | 'monitor'
     | 'moon'
     | 'more-vertical'
+    | 'panel-left-close'
+    | 'panel-left-open'
     | 'plus'
     | 'refresh'
+    | 'reports'
+    | 'scan'
     | 'search'
     | 'settings'
     | 'shield'
+    | 'shield-check'
     | 'shopping-bag'
     | 'spinner'
     | 'sun'
+    | 'target'
     | 'trash'
     | 'trophy'
+    | 'wallet'
     | 'x-circle';
 
 const icons = import.meta.glob('../../assets/icons/naive/*.svg', {
@@ -56,13 +68,9 @@ const props = defineProps<{
     class?: string;
 }>();
 
-const svg = computed(() => {
-    const path = Object.keys(icons).find((key) =>
-        key.endsWith(`/${props.name}.svg`),
-    );
-
-    return path ? icons[path] : '';
-});
+const svg = computed(
+    () => icons[`../../assets/icons/naive/${props.name}.svg`],
+);
 </script>
 
 <template>

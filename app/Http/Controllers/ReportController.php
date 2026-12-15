@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\FinanceReportService;
+use App\Support\FinanceDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -53,6 +54,6 @@ class ReportController extends Controller
     {
         return preg_match('/^\d{4}-\d{2}(-\d{2})?$/', $value)
             ? CarbonImmutable::parse(strlen($value) === 7 ? $value.'-01' : $value)
-            : CarbonImmutable::now();
+            : FinanceDate::now();
     }
 }

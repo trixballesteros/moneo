@@ -34,8 +34,25 @@ class GoalsTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('goals.ongoing.0.contributed', '2500.00')
                 ->where('goals.ongoing.0.progress', 25)
-                ->where('goals.ongoing.0.contributions.0.occurred_on', now()->isoFormat('MMMM D, YYYY'))
+                ->where('goals.ongoing.0.contributions.0.occurred_on', \App\Support\FinanceDate::now()->isoFormat('MMMM D, YYYY'))
                 ->where('goals.not_started', []));
+    }
+
+    public function test_an_active_goal_can_be_edited_archived_and_restored(): void
+    {
+        $user = User::factory()->create();
+        $goal = $user->goals()->create(['name' => 'Phone', 'target_amount' => '500.00', 'status' => 'not_started']);
+
+        $this->actingAs($user)->put(route('goals.update', $goal), ['name' => 'New phone', 'target_amount' => '600.00'])
+            ->assertRedirect(route('goals'));
+
+        $this->delete(route('goals.archive', $goal))->assertRedirect(route('goals'));
+        $this->get(route('goals'))->assertInertia(fn (Assert $page) => $page
+            ->where('goals.not_started', [])->where('goals.archived.0.name', 'New phone'));
+
+        $this->post(route('goals.restore', $goal))->assertRedirect(route('goals'));
+        $this->get(route('goals'))->assertInertia(fn (Assert $page) => $page
+            ->where('goals.not_started.0.target_amount', '600.00')->where('goals.archived', []));
     }
 
     public function test_goal_contributions_do_not_change_savings(): void
@@ -69,7 +86,9 @@ class GoalsTest extends TestCase
         $this->assertNotNull($goal->completion_image_path);
         Storage::disk('local')->assertExists($goal->completion_image_path);
 
-        $this->actingAs($user)->get(route('goals.image', $goal))->assertOk();
+        $response = $this->actingAs($user)->get(route('goals.image', $goal))
+            ->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->assertSame(Storage::disk('local')->get($goal->completion_image_path), $response->streamedContent());
         $this->actingAs(User::factory()->create())->get(route('goals.image', $goal))->assertNotFound();
     }
 

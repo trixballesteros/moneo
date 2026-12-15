@@ -28,6 +28,15 @@ export function updateTheme(value: Appearance): void {
     } else {
         document.documentElement.classList.toggle('dark', value === 'dark');
     }
+
+    const background = getComputedStyle(document.documentElement)
+        .getPropertyValue('--background')
+        .trim();
+    if (background) {
+        document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', background);
+    }
 }
 
 const setCookie = (name: string, value: string, days = 365) => {

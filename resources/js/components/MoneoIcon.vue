@@ -20,15 +20,15 @@ const { name, class: className } = defineProps<{
 }>();
 
 const icons: Record<IconName, NaiveIconName> = {
-    reports: 'grid',
+    reports: 'reports',
     today: 'calendar',
     add: 'plus',
-    goals: 'trophy',
+    goals: 'target',
     settings: 'settings',
     expense: 'shopping-bag',
     income: 'arrow-up',
-    savings: 'credit-card',
-    debt: 'arrow-down',
+    savings: 'wallet',
+    debt: 'credit-card',
 };
 </script>
 

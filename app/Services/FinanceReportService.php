@@ -267,7 +267,7 @@ class FinanceReportService
                 $maxCents,
                 Money::toCents($month['needs']),
                 Money::toCents($month['wants']),
-                Money::toCents($month['savings']),
+                abs(Money::toCents($month['savings'])),
                 Money::toCents($month['debt']),
                 Money::toCents($month['income']),
             );
@@ -276,7 +276,7 @@ class FinanceReportService
         return array_values(array_map(function (array $month) use ($maxCents): array {
             $month['needs_height_pct'] = Money::heightPercent($month['needs'], $maxCents);
             $month['wants_height_pct'] = Money::heightPercent($month['wants'], $maxCents);
-            $month['savings_height_pct'] = Money::heightPercent($month['savings'], $maxCents);
+            $month['savings_height_pct'] = Money::heightPercent(Money::fromCents(abs(Money::toCents($month['savings']))), $maxCents);
             $month['debt_height_pct'] = Money::heightPercent($month['debt'], $maxCents);
             $month['income_height_pct'] = Money::heightPercent($month['income'], $maxCents);
 

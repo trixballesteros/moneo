@@ -28,6 +28,7 @@ class UpdateSavingsEntryRequest extends FormRequest
     {
         return [
             'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
+            'direction' => ['sometimes', 'in:deposit,withdrawal'],
             'note' => ['nullable', 'string', 'max:255'],
             'occurred_on' => ['required', 'date'],
         ];

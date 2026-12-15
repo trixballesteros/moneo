@@ -33,25 +33,23 @@ const props = defineProps<{
                 class="text-sm text-muted-foreground hover:underline"
                 >Back</Link
             >
-            <h1
-                class="mt-1 font-hand text-3xl text-moneo-deep-teal dark:text-moneo-warm-cream"
-            >
+            <h1 class="mt-1 font-hand text-3xl text-foreground">
                 {{ props.manageOnly ? 'Debt accounts' : 'Debt' }}
             </h1>
         </header>
         <section class="space-y-3">
-            <h2 class="font-hand text-xl text-moneo-olive-gray">Accounts</h2>
+            <h2 class="font-hand text-xl text-muted-foreground">Accounts</h2>
             <p v-if="!accounts.length" class="text-sm text-muted-foreground">
                 Create your first debt account.
             </p>
             <div
                 v-for="account in accounts"
                 :key="account.id"
-                class="rounded-organic space-y-3 border border-moneo-deep-teal/10 bg-card px-4 py-3"
+                class="rounded-organic space-y-3 border border-border bg-card px-4 py-3"
             >
                 <div class="flex justify-between gap-4">
                     <span>{{ account.name }}</span
-                    ><span class="font-money text-moneo-terracotta">{{
+                    ><span class="font-money text-destructive">{{
                         account.remaining_formatted
                     }}</span>
                 </div>
@@ -83,14 +81,14 @@ const props = defineProps<{
                         <Button
                             type="submit"
                             variant="ghost"
-                            class="text-moneo-terracotta"
+                            class="text-destructive"
                             >Archive</Button
                         >
                     </Form>
                 </div>
                 <ul
                     v-if="!manageOnly && account.payments?.length"
-                    class="space-y-2 border-t border-moneo-deep-teal/10 pt-3"
+                    class="space-y-2 border-t border-border pt-3"
                 >
                     <li v-for="payment in account.payments" :key="payment.id">
                         <Link
@@ -120,7 +118,7 @@ const props = defineProps<{
             class="space-y-4"
             v-slot="{ errors, processing }"
         >
-            <h2 class="font-hand text-xl text-moneo-olive-gray">Add debt</h2>
+            <h2 class="font-hand text-xl text-muted-foreground">Add debt</h2>
             <Label for="name">Name</Label
             ><Input
                 id="name"
@@ -147,7 +145,7 @@ const props = defineProps<{
             class="space-y-4"
             v-slot="{ errors, processing }"
         >
-            <h2 class="font-hand text-xl text-moneo-olive-gray">Add payment</h2>
+            <h2 class="font-hand text-xl text-muted-foreground">Add payment</h2>
             <Label for="debt_account_id">Account</Label
             ><select
                 id="debt_account_id"

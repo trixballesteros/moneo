@@ -33,25 +33,23 @@ const props = defineProps<{
                 class="text-sm text-muted-foreground hover:underline"
                 >Back</Link
             >
-            <h1
-                class="mt-1 font-hand text-3xl text-moneo-deep-teal dark:text-moneo-warm-cream"
-            >
+            <h1 class="mt-1 font-hand text-3xl text-foreground">
                 {{ props.manageOnly ? 'Savings accounts' : 'Savings' }}
             </h1>
         </header>
         <section class="space-y-3">
-            <h2 class="font-hand text-xl text-moneo-olive-gray">Accounts</h2>
+            <h2 class="font-hand text-xl text-muted-foreground">Accounts</h2>
             <p v-if="!accounts.length" class="text-sm text-muted-foreground">
                 Create your first savings account.
             </p>
             <div
                 v-for="account in accounts"
                 :key="account.id"
-                class="rounded-organic space-y-3 border border-moneo-deep-teal/10 bg-card px-4 py-3"
+                class="rounded-organic space-y-3 border border-border bg-card px-4 py-3"
             >
                 <div class="flex justify-between gap-4">
                     <span>{{ account.name }}</span
-                    ><span class="font-money text-moneo-muted-teal">{{
+                    ><span class="font-money text-primary">{{
                         account.balance_formatted
                     }}</span>
                 </div>
@@ -83,14 +81,14 @@ const props = defineProps<{
                         <Button
                             type="submit"
                             variant="ghost"
-                            class="text-moneo-terracotta"
+                            class="text-destructive"
                             >Archive</Button
                         >
                     </Form>
                 </div>
                 <ul
                     v-if="!manageOnly && account.entries?.length"
-                    class="space-y-2 border-t border-moneo-deep-teal/10 pt-3"
+                    class="space-y-2 border-t border-border pt-3"
                 >
                     <li v-for="entry in account.entries" :key="entry.id">
                         <Link
@@ -120,7 +118,7 @@ const props = defineProps<{
             class="space-y-4"
             v-slot="{ errors, processing }"
         >
-            <h2 class="font-hand text-xl text-moneo-olive-gray">Add account</h2>
+            <h2 class="font-hand text-xl text-muted-foreground">Add account</h2>
             <Label for="name">Bank / account name</Label
             ><Input
                 id="name"
@@ -147,7 +145,9 @@ const props = defineProps<{
             class="space-y-4"
             v-slot="{ errors, processing }"
         >
-            <h2 class="font-hand text-xl text-moneo-olive-gray">Add savings</h2>
+            <h2 class="font-hand text-xl text-muted-foreground">
+                Record savings activity
+            </h2>
             <Label for="savings_account_id">Account</Label
             ><select
                 id="savings_account_id"
@@ -163,6 +163,16 @@ const props = defineProps<{
                     {{ account.name }}
                 </option></select
             ><InputError :message="errors.savings_account_id" />
+            <Label for="direction">Entry type</Label>
+            <select
+                id="direction"
+                name="direction"
+                class="rounded-organic h-10 w-full border bg-card px-3"
+            >
+                <option value="deposit">Deposit</option>
+                <option value="withdrawal">Withdrawal</option>
+            </select>
+            <InputError :message="errors.direction" />
             <Label for="amount">Amount</Label
             ><Input
                 id="amount"

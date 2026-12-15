@@ -19,6 +19,8 @@ type Contribution = {
 type Goal = {
     id: number;
     name: string;
+    target_amount: string;
+    target_date_iso: string | null;
     target_amount_formatted: string;
     target_date: string | null;
     description: string | null;
@@ -33,6 +35,7 @@ const props = defineProps<{
         not_started: Goal[];
         ongoing: Goal[];
         completed: Goal[];
+        archived: Goal[];
     };
 }>();
 const page = usePage();
@@ -44,6 +47,7 @@ const hasGoals = computed(() =>
 const startGoalOpen = ref(!hasGoals.value);
 const notStartedOpen = ref(props.goals.not_started.length > 0);
 const completedOpen = ref(false);
+const editingGoal = ref<number | null>(null);
 
 watch(
     () => props.goals.not_started.length,
@@ -67,12 +71,8 @@ const sections = [
 
     <div class="flex flex-col gap-8">
         <header class="flex items-start justify-between gap-4">
-            <div>   
-                <h1
-                    class="mt-1 font-hand text-3xl text-moneo-deep-teal dark:text-moneo-warm-cream"
-                >
-                    Goals
-                </h1>
+            <div>
+                <h1 class="mt-1 font-hand text-3xl text-foreground">Goals</h1>
                 <p class="mt-1 text-sm text-muted-foreground">
                     Plans stay independent from your actual savings.
                 </p>
@@ -81,7 +81,7 @@ const sections = [
 
         <section
             v-if="isAuthenticated"
-            class="rounded-organic border border-moneo-deep-teal/10 bg-card p-4"
+            class="rounded-organic border border-border bg-card p-4"
         >
             <button
                 type="button"
@@ -90,12 +90,12 @@ const sections = [
                 aria-controls="start-goal-form"
                 @click="startGoalOpen = !startGoalOpen"
             >
-                <h2 class="font-hand text-xl text-moneo-olive-gray">
+                <h2 class="font-hand text-xl text-muted-foreground">
                     Start a goal
                 </h2>
                 <NaiveIcon
                     name="plus"
-                    class="size-5 text-moneo-muted-teal transition-transform"
+                    class="size-5 text-primary transition-transform"
                     :class="startGoalOpen ? 'rotate-45' : ''"
                 />
             </button>
@@ -105,7 +105,7 @@ const sections = [
                     id="start-goal-form"
                     action="/goals"
                     method="post"
-                    class="mt-4 space-y-4 border-t border-moneo-deep-teal/10 pt-4"
+                    class="mt-4 space-y-4 border-t border-border pt-4"
                     v-slot="{ errors, processing }"
                 >
                     <div class="space-y-2">
@@ -186,7 +186,7 @@ const sections = [
                         : (completedOpen = !completedOpen)
                 "
             >
-                <h2 class="font-hand text-xl text-moneo-olive-gray">
+                <h2 class="font-hand text-xl text-muted-foreground">
                     {{ section.label }}
                 </h2>
                 <span class="flex items-center gap-2">
@@ -198,7 +198,7 @@ const sections = [
                     </span>
                     <NaiveIcon
                         name="chevron-down"
-                        class="size-5 text-moneo-muted-teal transition-transform"
+                        class="size-5 text-primary transition-transform"
                         :class="
                             section.key === 'not_started'
                                 ? notStartedOpen
@@ -212,7 +212,7 @@ const sections = [
                 </span>
             </button>
             <div v-else class="flex items-center gap-2">
-                <h2 class="font-hand text-xl text-moneo-olive-gray">
+                <h2 class="font-hand text-xl text-muted-foreground">
                     {{ section.label }}
                 </h2>
                 <span
@@ -244,18 +244,16 @@ const sections = [
                             : completedOpen)
                     "
                     :id="`${section.key}-goals`"
-                    class="space-y-3"
+                    class="grid items-start gap-3 lg:grid-cols-2 lg:gap-4"
                 >
                     <article
                         v-for="goal in props.goals[section.key]"
                         :key="goal.id"
-                        class="rounded-organic space-y-4 border border-moneo-deep-teal/10 bg-card p-4"
+                        class="rounded-organic min-w-0 space-y-4 border border-border bg-card p-4 lg:p-5"
                     >
                         <header class="flex items-start justify-between gap-4">
                             <div>
-                                <h3
-                                    class="font-hand text-2xl text-moneo-deep-teal dark:text-moneo-warm-cream"
-                                >
+                                <h3 class="font-hand text-2xl text-foreground">
                                     {{ goal.name }}
                                 </h3>
                                 <p
@@ -271,6 +269,91 @@ const sections = [
                                 >By {{ goal.target_date }}</span
                             >
                         </header>
+                        <div
+                            v-if="section.key !== 'completed'"
+                            class="flex flex-wrap gap-2"
+                        >
+                            <Button
+                                type="button"
+                                variant="outline"
+                                @click="
+                                    editingGoal =
+                                        editingGoal === goal.id ? null : goal.id
+                                "
+                            >
+                                {{
+                                    editingGoal === goal.id
+                                        ? 'Cancel editing'
+                                        : 'Edit goal'
+                                }}
+                            </Button>
+                            <Form
+                                :action="`/goals/${goal.id}`"
+                                method="delete"
+                                v-slot="{ processing }"
+                            >
+                                <Button
+                                    type="submit"
+                                    variant="outline"
+                                    :disabled="processing"
+                                    >Archive goal</Button
+                                >
+                            </Form>
+                        </div>
+                        <Form
+                            v-if="editingGoal === goal.id"
+                            :action="`/goals/${goal.id}`"
+                            method="put"
+                            class="space-y-3"
+                            v-slot="{ errors, processing }"
+                            @success="editingGoal = null"
+                        >
+                            <Label :for="`goal-name-${goal.id}`"
+                                >Goal name</Label
+                            >
+                            <Input
+                                :id="`goal-name-${goal.id}`"
+                                name="name"
+                                :default-value="goal.name"
+                                required
+                            />
+                            <InputError :message="errors.name" />
+                            <Label :for="`goal-target-${goal.id}`"
+                                >Target amount</Label
+                            >
+                            <Input
+                                :id="`goal-target-${goal.id}`"
+                                name="target_amount"
+                                inputmode="decimal"
+                                :default-value="goal.target_amount"
+                                required
+                            />
+                            <InputError :message="errors.target_amount" />
+                            <Label :for="`goal-date-${goal.id}`"
+                                >Target date</Label
+                            >
+                            <Input
+                                :id="`goal-date-${goal.id}`"
+                                name="target_date"
+                                type="date"
+                                :default-value="
+                                    goal.target_date_iso ?? undefined
+                                "
+                            />
+                            <InputError :message="errors.target_date" />
+                            <Label :for="`goal-description-${goal.id}`"
+                                >Description</Label
+                            >
+                            <Input
+                                :id="`goal-description-${goal.id}`"
+                                name="description"
+                                :default-value="goal.description ?? undefined"
+                            />
+                            <InputError :message="errors.description" />
+                            <Button type="submit" :disabled="processing"
+                                >Save changes</Button
+                            >
+                        </Form>
                         <div class="space-y-2">
                             <div class="flex justify-between gap-4 text-sm">
                                 <span
@@ -280,7 +363,7 @@ const sections = [
                                 <span>{{ goal.progress }}%</span>
                             </div>
                             <div
-                                class="rounded-organic h-3 overflow-hidden bg-moneo-muted-sage/30"
+                                class="rounded-organic h-3 overflow-hidden bg-accent/30"
                                 role="progressbar"
                                 :aria-valuenow="goal.progress"
                                 aria-valuemin="0"
@@ -288,17 +371,19 @@ const sections = [
                                 :aria-label="`${goal.name} progress`"
                             >
                                 <div
-                                    class="rounded-organic h-full bg-moneo-muted-teal transition-all"
+                                    class="rounded-organic h-full bg-primary transition-all"
                                     :style="{ width: `${goal.progress}%` }"
                                 />
                             </div>
                         </div>
 
                         <Form
-                            v-if="isAuthenticated && section.key !== 'completed'"
+                            v-if="
+                                isAuthenticated && section.key !== 'completed'
+                            "
                             action="/goals/contributions"
                             method="post"
-                            class="space-y-3 border-t border-moneo-deep-teal/10 pt-4"
+                            class="space-y-3 border-t border-border pt-4"
                             v-slot="{ errors, processing }"
                         >
                             <input
@@ -306,7 +391,7 @@ const sections = [
                                 name="goal_id"
                                 :value="goal.id"
                             />
-                            <h4 class="font-hand text-lg text-moneo-olive-gray">
+                            <h4 class="font-hand text-lg text-muted-foreground">
                                 Add contribution
                             </h4>
                             <div class="grid gap-3">
@@ -343,10 +428,10 @@ const sections = [
                             :action="`/goals/${goal.id}/complete`"
                             method="post"
                             enctype="multipart/form-data"
-                            class="space-y-3 border-t border-moneo-deep-teal/10 pt-4"
+                            class="space-y-3 border-t border-border pt-4"
                             v-slot="{ errors, processing }"
                         >
-                            <h4 class="font-hand text-lg text-moneo-olive-gray">
+                            <h4 class="font-hand text-lg text-muted-foreground">
                                 Mark complete
                             </h4>
                             <Label :for="`completion-image-${goal.id}`"
@@ -362,7 +447,7 @@ const sections = [
                             <InputError :message="errors.completion_image" />
                             <Button
                                 type="submit"
-                                class="rounded-organic bg-moneo-muted-teal"
+                                class="rounded-organic"
                                 :disabled="processing"
                             >
                                 <Spinner v-if="processing" />Celebrate
@@ -372,7 +457,7 @@ const sections = [
 
                         <div
                             v-if="goal.completion_image_url"
-                            class="rounded-organic overflow-hidden border border-moneo-warm-cream"
+                            class="rounded-organic overflow-hidden border border-border"
                         >
                             <img
                                 :src="goal.completion_image_url"
@@ -411,7 +496,7 @@ const sections = [
                                         >
                                             <button
                                                 type="submit"
-                                                class="text-xs text-moneo-terracotta"
+                                                class="text-xs text-destructive"
                                                 :aria-label="`Void contribution from ${contribution.occurred_on}`"
                                             >
                                                 Void
@@ -425,6 +510,24 @@ const sections = [
                 </div>
             </Transition>
         </section>
+        <details v-if="goals.archived.length" class="space-y-3">
+            <summary class="cursor-pointer font-hand text-xl">
+                Archived goals
+            </summary>
+            <Form
+                v-for="goal in goals.archived"
+                :key="goal.id"
+                :action="`/goals/${goal.id}/restore`"
+                method="post"
+                class="flex items-center justify-between gap-3"
+                v-slot="{ processing }"
+            >
+                <span>{{ goal.name }}</span>
+                <Button type="submit" variant="outline" :disabled="processing"
+                    >Restore goal</Button
+                >
+            </Form>
+        </details>
     </div>
 </template>
 

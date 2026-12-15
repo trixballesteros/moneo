@@ -6,6 +6,7 @@ use App\Enums\TransactionType;
 use App\Http\Requests\StoreIncomeRequest;
 use App\Http\Requests\UpdateIncomeRequest;
 use App\Models\Transaction;
+use App\Support\FinanceDate;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class IncomeController extends Controller
             'type' => TransactionType::Income,
             'income_type' => $data['income_type'],
             'amount' => Money::normalize((string) $data['amount']),
-            'occurred_on' => $data['occurred_on'] ?? now()->toDateString(),
+            'occurred_on' => $data['occurred_on'] ?? FinanceDate::now()->toDateString(),
             'note' => $data['note'] ?? null,
         ]);
 

@@ -22,11 +22,11 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: #f1d49a;
+                background-color: #f4f5f8;
             }
 
             html.dark {
-                background-color: #2a4343;
+                background-color: #101117;
             }
         </style>
 
@@ -34,7 +34,8 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <link rel="manifest" href="/manifest.webmanifest">
-        <meta name="theme-color" content="#416b66">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="theme-color" content="{{ ($appearance ?? 'system') === 'dark' ? '#101117' : '#f4f5f8' }}">
 
         @fonts
 

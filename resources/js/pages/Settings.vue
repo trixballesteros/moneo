@@ -48,11 +48,7 @@ const exportUrl = computed(() => {
     <Head title="Settings" />
     <div class="flex flex-col gap-8">
         <header class="space-y-2">
-            <h1
-                class="font-hand text-3xl text-moneo-deep-teal dark:text-moneo-warm-cream"
-            >
-                Settings
-            </h1>
+            <h1 class="font-hand text-3xl text-foreground">Settings</h1>
             <p class="text-sm text-muted-foreground">
                 Shape Moneo around the way you think about money.
             </p>
@@ -63,7 +59,7 @@ const exportUrl = computed(() => {
                 href="/settings/profile"
                 class="rounded-organic h-full border bg-card p-4"
             >
-                <p class="font-hand text-xl text-moneo-deep-teal">Profile</p>
+                <p class="font-hand text-xl text-foreground">Profile</p>
                 <p class="mt-1 text-sm text-muted-foreground">
                     Name, email, and account security.
                 </p>
@@ -74,7 +70,7 @@ const exportUrl = computed(() => {
                         type="button"
                         class="rounded-organic h-full border bg-card p-4 text-left"
                     >
-                        <p class="font-hand text-xl text-moneo-deep-teal">
+                        <p class="font-hand text-xl text-foreground">
                             Export workbook
                         </p>
                         <p class="mt-1 text-sm text-muted-foreground">
@@ -111,7 +107,7 @@ const exportUrl = computed(() => {
                     <DialogFooter>
                         <a
                             :href="exportUrl"
-                            class="rounded-organic inline-flex h-10 items-center justify-center bg-moneo-deep-teal px-4 text-sm text-moneo-warm-cream"
+                            class="rounded-organic inline-flex h-10 items-center justify-center bg-primary px-4 text-sm text-primary-foreground"
                             @click="exportOpen = false"
                         >
                             Download workbook
@@ -123,7 +119,7 @@ const exportUrl = computed(() => {
                 href="/settings/savings"
                 class="rounded-organic h-full border bg-card p-4"
             >
-                <p class="font-hand text-xl text-moneo-deep-teal">
+                <p class="font-hand text-xl text-foreground">
                     Savings accounts
                 </p>
                 <p class="mt-1 text-sm text-muted-foreground">
@@ -134,16 +130,14 @@ const exportUrl = computed(() => {
                 href="/settings/debt"
                 class="rounded-organic h-full border bg-card p-4"
             >
-                <p class="font-hand text-xl text-moneo-deep-teal">
-                    Debt accounts
-                </p>
+                <p class="font-hand text-xl text-foreground">Debt accounts</p>
                 <p class="mt-1 text-sm text-muted-foreground">
                     Manage debt account balances.
                 </p>
             </Link>
             <section class="rounded-organic space-y-4 border bg-card p-4">
                 <div class="space-y-2">
-                    <h2 class="font-hand text-2xl text-moneo-olive-gray">
+                    <h2 class="font-hand text-2xl text-muted-foreground">
                         Expense categories
                     </h2>
                     <p class="text-sm text-muted-foreground">
@@ -154,7 +148,7 @@ const exportUrl = computed(() => {
                     <div
                         v-for="category in categories"
                         :key="category.id"
-                        class="rounded-organic flex flex-wrap items-end gap-2 bg-moneo-muted-sage/20 p-3"
+                        class="rounded-organic flex flex-wrap items-end gap-2 bg-accent/20 p-3"
                     >
                         <Form
                             :action="`/settings/categories/${category.id}`"
@@ -209,7 +203,7 @@ const exportUrl = computed(() => {
                         >
                             <button
                                 type="submit"
-                                class="text-sm text-muted-foreground hover:text-moneo-terracotta"
+                                class="text-sm text-muted-foreground hover:text-destructive"
                                 :aria-label="`Archive ${category.name}`"
                             >
                                 Archive
@@ -259,7 +253,7 @@ const exportUrl = computed(() => {
 
             <section class="rounded-organic space-y-4 border bg-card p-4">
                 <div>
-                    <h2 class="font-hand text-2xl text-moneo-olive-gray">
+                    <h2 class="font-hand text-2xl text-muted-foreground">
                         Income types
                     </h2>
                     <p class="text-sm text-muted-foreground">
@@ -270,7 +264,7 @@ const exportUrl = computed(() => {
                     <span
                         v-for="type in incomeTypes"
                         :key="type.id"
-                        class="rounded-organic flex items-center gap-1 bg-moneo-muted-teal/15 px-3 py-1 text-sm"
+                        class="rounded-organic flex items-center gap-1 bg-primary/15 px-3 py-1 text-sm"
                     >
                         <Form
                             :action="`/settings/income-types/${type.id}`"
@@ -286,7 +280,7 @@ const exportUrl = computed(() => {
                             />
                             <button
                                 type="submit"
-                                class="text-moneo-muted-teal"
+                                class="text-primary"
                                 :aria-label="`Save ${type.name}`"
                             >
                                 ✓
@@ -299,7 +293,7 @@ const exportUrl = computed(() => {
                         >
                             <button
                                 type="submit"
-                                class="text-muted-foreground hover:text-moneo-terracotta"
+                                class="text-muted-foreground hover:text-destructive"
                                 :aria-label="`Archive ${type.name}`"
                             >
                                 ×
@@ -335,7 +329,7 @@ const exportUrl = computed(() => {
                 href="/settings/security"
                 class="rounded-organic block h-full border bg-card p-4"
             >
-                <h2 class="font-hand text-2xl text-moneo-olive-gray">
+                <h2 class="font-hand text-2xl text-muted-foreground">
                     Security
                 </h2>
                 <p class="mt-1 text-sm text-muted-foreground">
@@ -347,11 +341,12 @@ const exportUrl = computed(() => {
                 v-if="currencies?.length"
                 class="rounded-organic space-y-4 border bg-card p-4"
             >
-                <h2 class="font-hand text-2xl text-moneo-olive-gray">
+                <h2 class="font-hand text-2xl text-muted-foreground">
                     Currency
                 </h2>
                 <p class="text-sm text-muted-foreground">
-                    Display symbol only. Amounts stay as you entered them.
+                    Choose your currency before recording financial activity.
+                    Currency is locked once records exist.
                 </p>
                 <Form
                     action="/settings/currency"
@@ -386,7 +381,7 @@ const exportUrl = computed(() => {
                 </Form>
             </section>
             <section class="rounded-organic space-y-4 border bg-card p-4">
-                <h2 class="font-hand text-2xl text-moneo-olive-gray">
+                <h2 class="font-hand text-2xl text-muted-foreground">
                     Appearance
                 </h2>
                 <AppearanceTabs />

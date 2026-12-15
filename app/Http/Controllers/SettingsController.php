@@ -89,7 +89,15 @@ class SettingsController extends Controller
 
     public function updateCurrency(UpdateCurrencyRequest $request): RedirectResponse
     {
-        $request->user()->update($request->validated());
+        $user = $request->user();
+
+        if ($request->validated('currency') !== $user->currency->value
+            && ($user->transactions()->exists() || $user->savingsAccounts()->exists()
+                || $user->debtAccounts()->exists() || $user->goals()->exists())) {
+            return back()->withErrors(['currency' => 'Currency is locked after you create financial records.']);
+        }
+
+        $user->update($request->validated());
 
         return to_route('settings');
     }

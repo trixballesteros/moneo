@@ -43,9 +43,7 @@ const confirmVoid = (event: Event) => {
                 class="text-sm text-muted-foreground hover:underline"
                 >Back</Link
             >
-            <h1
-                class="font-hand text-3xl text-moneo-deep-teal dark:text-moneo-warm-cream"
-            >
+            <h1 class="font-hand text-3xl text-foreground">
                 {{ isEdit ? 'Edit income' : 'Gain / Income' }}
             </h1>
             <p class="text-sm text-muted-foreground">
@@ -64,7 +62,7 @@ const confirmVoid = (event: Event) => {
                     id="income_type"
                     name="income_type"
                     required
-                    class="rounded-organic h-10 w-full border border-moneo-deep-teal/15 bg-card px-3"
+                    class="rounded-organic h-10 w-full border border-border bg-card px-3"
                 >
                     <option
                         v-for="type in types"
@@ -130,10 +128,10 @@ const confirmVoid = (event: Event) => {
             v-if="record"
             :action="`/income/${record.id}`"
             method="delete"
-            class="border-t border-moneo-deep-teal/10 pt-4"
+            class="border-t border-border pt-4"
             @submit="confirmVoid"
         >
-            <Button type="submit" variant="ghost" class="text-moneo-terracotta">
+            <Button type="submit" variant="ghost" class="text-destructive">
                 Void income
             </Button>
         </Form>

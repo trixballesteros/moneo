@@ -105,9 +105,15 @@ class ReportsCalendarTest extends TestCase
                 ->where('report.daily.expenses.0.category', 'Food'));
     }
 
-    public function test_reports_and_calendar_require_authentication(): void
+    public function test_guests_see_an_empty_report(): void
     {
-        $this->get(route('reports'))->assertRedirect(route('login'));
+        $this->get(route('reports'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Reports')
+                ->where('report.breakdown', [])->where('report.categories', []));
+    }
+
+    public function test_calendar_requires_authentication(): void
+    {
         $this->get(route('calendar'))->assertRedirect(route('login'));
     }
 

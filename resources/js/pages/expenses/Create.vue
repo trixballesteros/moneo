@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { add } from '@/routes';
-import type { CategoryBucket, CategoryOption } from '@/types';
+import type { CategoryOption } from '@/types';
 
 const props = defineProps<{
     categories: CategoryOption[];
@@ -29,23 +29,9 @@ const selectedCategory = ref<string | number | null>(
 );
 const currencySymbol = computed(() => page.props.currency_symbol ?? '₱');
 
-const groupedCategories = computed(() => {
-    const groups: {
-        bucket: CategoryBucket;
-        label: string;
-        items: CategoryOption[];
-    }[] = [
-        { bucket: 'needs', label: 'Needs', items: [] },
-        { bucket: 'wants', label: 'Wants', items: [] },
-    ];
-
-    for (const category of props.categories) {
-        const group = groups.find((item) => item.bucket === category.bucket);
-        group?.items.push(category);
-    }
-
-    return groups.filter((group) => group.items.length > 0);
-});
+const categoriesByName = computed(() =>
+    [...props.categories].sort((a, b) => a.name.localeCompare(b.name)),
+);
 
 const confirmVoid = (event: Event) => {
     if (
@@ -69,9 +55,7 @@ const confirmVoid = (event: Event) => {
             >
                 Back
             </Link>
-            <h1
-                class="font-hand text-3xl leading-tight text-moneo-deep-teal dark:text-moneo-warm-cream"
-            >
+            <h1 class="font-hand text-3xl leading-tight text-foreground">
                 {{ isEdit ? 'Edit expense' : 'Expense' }}
             </h1>
             <p class="text-sm text-muted-foreground">
@@ -88,41 +72,28 @@ const confirmVoid = (event: Event) => {
             class="flex flex-col gap-6"
             v-slot="{ errors, processing }"
         >
-            <fieldset class="flex min-h-[38vh] flex-1 flex-col space-y-4">
-                <legend class="text-sm font-medium">What was it?</legend>
-                <div
-                    v-for="group in groupedCategories"
-                    :key="group.bucket"
-                    class="space-y-2"
-                >
-                    <p
-                        class="font-hand text-lg text-moneo-olive-gray dark:text-moneo-muted-sage"
+            <fieldset class="space-y-3">
+                <legend class="mb-3 text-sm font-medium">Expense category</legend>
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <label
+                        v-for="category in categoriesByName"
+                        :key="category.key"
+                        class="relative cursor-pointer"
                     >
-                        {{ group.label }}
-                    </p>
-                    <div class="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-3">
-                        <label
-                            v-for="category in group.items"
-                            :key="category.key"
-                            :class="[
-                                'rounded-organic flex min-h-16 cursor-pointer items-center justify-center border px-3 py-3 text-center text-base transition-colors',
-                                selectedCategory ===
-                                (isGuest ? category.key : category.id)
-                                    ? 'border-moneo-muted-teal bg-moneo-muted-teal text-moneo-warm-cream'
-                                    : 'border-moneo-deep-teal/15 bg-card',
-                            ]"
+                        <input
+                            v-model="selectedCategory"
+                            class="peer sr-only"
+                            type="radio"
+                            :name="isGuest ? 'category_key' : 'category_id'"
+                            :value="isGuest ? category.key : category.id"
+                            required
+                        />
+                        <span
+                            class="rounded-organic flex min-h-14 items-center justify-center border bg-card px-3 py-2 text-center text-sm font-medium break-words transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background"
                         >
-                            <input
-                                v-model="selectedCategory"
-                                class="sr-only"
-                                type="radio"
-                                :name="isGuest ? 'category_key' : 'category_id'"
-                                :value="isGuest ? category.key : category.id"
-                                required
-                            />
                             {{ category.name }}
-                        </label>
-                    </div>
+                        </span>
+                    </label>
                 </div>
                 <InputError
                     :message="errors.category_id || errors.category_key"
@@ -132,10 +103,10 @@ const confirmVoid = (event: Event) => {
             <div class="space-y-2">
                 <Label for="amount">How much?</Label>
                 <div
-                    class="rounded-organic shadow-paper flex items-baseline gap-2 border border-moneo-deep-teal/10 bg-card px-4 py-3 dark:border-moneo-warm-cream/10"
+                    class="rounded-organic shadow-paper flex items-baseline gap-2 border border-border bg-card px-4 py-3"
                 >
                     <span
-                        class="font-money text-3xl text-moneo-terracotta"
+                        class="font-money text-3xl text-destructive"
                         aria-hidden="true"
                     >
                         {{ currencySymbol }}
@@ -193,10 +164,10 @@ const confirmVoid = (event: Event) => {
             v-if="record"
             :action="`/expenses/${record.id}`"
             method="delete"
-            class="border-t border-moneo-deep-teal/10 pt-4"
+            class="border-t border-border pt-4"
             @submit="confirmVoid"
         >
-            <Button type="submit" variant="ghost" class="text-moneo-terracotta">
+            <Button type="submit" variant="ghost" class="text-destructive">
                 Void expense
             </Button>
         </Form>

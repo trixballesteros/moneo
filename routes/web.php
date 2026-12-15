@@ -44,6 +44,9 @@ Route::middleware('auth')->group(function (): void {
     Route::put('debt/payments/{payment}', [DebtController::class, 'updatePayment'])->name('debt.payments.update');
     Route::delete('debt/payments/{payment}', [DebtController::class, 'destroyPayment'])->name('debt.payments.destroy');
     Route::post('goals', [GoalController::class, 'store'])->name('goals.store');
+    Route::put('goals/{goal}', [GoalController::class, 'update'])->name('goals.update');
+    Route::delete('goals/{goal}', [GoalController::class, 'archive'])->name('goals.archive');
+    Route::post('goals/{goal}/restore', [GoalController::class, 'restore'])->name('goals.restore');
     Route::post('goals/contributions', [GoalController::class, 'storeContribution'])->name('goals.contributions.store');
     Route::put('goals/contributions/{contribution}', [GoalController::class, 'updateContribution'])->name('goals.contributions.update');
     Route::delete('goals/contributions/{contribution}', [GoalController::class, 'destroyContribution'])->name('goals.contributions.destroy');

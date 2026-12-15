@@ -67,6 +67,8 @@ return [
 
     'timezone' => 'UTC',
 
+    'finance_timezone' => env('FINANCE_TIMEZONE', 'Asia/Manila'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

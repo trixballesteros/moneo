@@ -6,6 +6,7 @@ use App\Enums\TransactionType;
 use App\Models\DebtPayment;
 use App\Models\SavingsEntry;
 use App\Models\Transaction;
+use App\Support\FinanceDate;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
@@ -16,15 +17,16 @@ class TodayController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        $today = now()->toDateString();
+        $date = FinanceDate::now();
+        $today = $date->toDateString();
         $user = $request->user();
 
         if ($user === null) {
             return Inertia::render('Today', [
                 'date' => [
                     'iso' => $today,
-                    'weekday' => now()->isoFormat('dddd'),
-                    'label' => now()->isoFormat('MMMM D, YYYY'),
+                    'weekday' => $date->isoFormat('dddd'),
+                    'label' => $date->isoFormat('MMMM D, YYYY'),
                 ],
                 'spending_total' => '0.00',
                 'spending_total_formatted' => Money::formatPeso('0.00'),
@@ -96,8 +98,8 @@ class TodayController extends Controller
         return Inertia::render('Today', [
             'date' => [
                 'iso' => $today,
-                'weekday' => now()->isoFormat('dddd'),
-                'label' => now()->isoFormat('MMMM D, YYYY'),
+                'weekday' => $date->isoFormat('dddd'),
+                'label' => $date->isoFormat('MMMM D, YYYY'),
             ],
             'spending_total' => $total,
             'spending_total_formatted' => $user->money($total),

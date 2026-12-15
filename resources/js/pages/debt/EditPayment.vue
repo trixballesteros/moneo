@@ -36,11 +36,7 @@ const confirmVoid = (event: Event) => {
                 class="text-sm text-muted-foreground hover:underline"
                 >Back</Link
             >
-            <h1
-                class="font-hand text-3xl text-moneo-deep-teal dark:text-moneo-warm-cream"
-            >
-                Edit payment
-            </h1>
+            <h1 class="font-hand text-3xl text-foreground">Edit payment</h1>
             <p class="text-sm text-muted-foreground">{{ payment.account }}</p>
         </header>
         <Form
@@ -93,10 +89,10 @@ const confirmVoid = (event: Event) => {
         <Form
             :action="`/debt/payments/${payment.id}`"
             method="delete"
-            class="border-t border-moneo-deep-teal/10 pt-4"
+            class="border-t border-border pt-4"
             @submit="confirmVoid"
         >
-            <Button type="submit" variant="ghost" class="text-moneo-terracotta">
+            <Button type="submit" variant="ghost" class="text-destructive">
                 Void payment
             </Button>
         </Form>

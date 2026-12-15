@@ -128,25 +128,25 @@ const annualMetric = computed(() => {
     const metrics = {
         spending: {
             label: 'Spending',
-            color: 'bg-moneo-terracotta',
+            color: 'bg-chart-1',
             height: 'spending_height_pct',
             formatted: 'spending_formatted',
         },
         income: {
             label: 'Income',
-            color: 'bg-moneo-muted-teal',
+            color: 'bg-chart-2',
             height: 'income_height_pct',
             formatted: 'income_formatted',
         },
         savings: {
-            label: 'Savings',
-            color: 'bg-moneo-muted-sage',
+            label: 'Net savings',
+            color: 'bg-chart-4',
             height: 'savings_height_pct',
             formatted: 'savings_formatted',
         },
         debt: {
             label: 'Debt',
-            color: 'bg-moneo-deep-teal',
+            color: 'bg-chart-3',
             height: 'debt_height_pct',
             formatted: 'debt_formatted',
         },
@@ -163,18 +163,13 @@ const annualMetric = computed(() => {
 
     <div class="space-y-6">
         <header class="flex items-start justify-between gap-4">
-            <h1
-                class="font-hand text-3xl leading-tight text-moneo-deep-teal dark:text-moneo-warm-cream"
-            >
-                Reports
-            </h1>
+            <h1 class="text-4xl font-bold tracking-tight">Reports</h1>
             <Link
                 href="/calendar"
-                class="rounded-organic border border-moneo-deep-teal/10 bg-card p-3 text-moneo-muted-teal shadow-sm"
-                aria-label="Open calendar"
-                title="Open calendar"
+                class="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-card px-3 text-sm font-medium text-primary"
             >
-                <MoneoIcon name="today" class="size-5" />
+                <MoneoIcon name="today" class="size-5" aria-hidden="true" />
+                Calendar
             </Link>
         </header>
         <div class="flex flex-wrap gap-2">
@@ -185,8 +180,8 @@ const annualMetric = computed(() => {
                 :class="[
                     'rounded-organic border px-3 py-2 text-sm capitalize',
                     selected_period === period
-                        ? 'border-moneo-muted-teal bg-moneo-muted-teal text-moneo-warm-cream'
-                        : 'border-moneo-deep-teal/15 bg-card',
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-card',
                 ]"
             >
                 {{ period }}
@@ -202,7 +197,7 @@ const annualMetric = computed(() => {
                             shiftDate(anchor_date, -1, selected_period),
                         )
                     "
-                    class="rounded-organic p-1 text-muted-foreground hover:bg-moneo-muted-sage/30"
+                    class="rounded-organic p-1 text-muted-foreground hover:bg-accent/30"
                     aria-label="Previous period"
                 >
                     <NaiveIcon name="chevron-left" class="size-4" />
@@ -217,7 +212,7 @@ const annualMetric = computed(() => {
                             shiftDate(anchor_date, 1, selected_period),
                         )
                     "
-                    class="rounded-organic p-1 text-muted-foreground hover:bg-moneo-muted-sage/30"
+                    class="rounded-organic p-1 text-muted-foreground hover:bg-accent/30"
                     aria-label="Next period"
                 >
                     <NaiveIcon name="chevron-right" class="size-4" />
@@ -225,42 +220,38 @@ const annualMetric = computed(() => {
             </div>
         </header>
 
-        <section class="grid grid-cols-2 gap-3">
+        <section class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             <div
                 v-for="item in [
                     [
                         'Money in',
                         report.totals.income_formatted,
-                        'text-moneo-muted-teal',
+                        'text-positive',
                     ],
                     [
                         'Expenses',
                         report.totals.expenses_formatted,
-                        'text-moneo-terracotta',
+                        'text-destructive',
                     ],
                     [
-                        'Savings',
+                        'Net savings',
                         report.totals.savings_formatted,
-                        'text-moneo-olive-gray',
+                        'text-muted-foreground',
                     ],
-                    [
-                        'Net',
-                        report.totals.net_formatted,
-                        'text-moneo-deep-teal',
-                    ],
+                    ['Net', report.totals.net_formatted, 'text-foreground'],
                 ]"
                 :key="item[0]"
-                class="rounded-organic border border-moneo-deep-teal/10 bg-card px-4 py-3"
+                class="rounded-organic border border-border bg-card px-4 py-3"
             >
                 <p class="text-xs text-muted-foreground">{{ item[0] }}</p>
-                <p :class="['mt-1 font-money text-lg', item[2]]">
+                <p :class="['mt-1 font-money text-lg break-words', item[2]]">
                     {{ item[1] }}
                 </p>
             </div>
         </section>
 
         <section v-if="selected_period === 'annual'" class="space-y-3">
-            <h2 class="font-hand text-xl text-moneo-olive-gray">
+            <h2 class="font-hand text-xl text-muted-foreground">
                 {{ annualMetric.label }} by month
             </h2>
             <div class="flex flex-wrap gap-2">
@@ -271,7 +262,7 @@ const annualMetric = computed(() => {
                     :class="[
                         'rounded-organic border px-3 py-1 text-xs capitalize',
                         selected_metric === metric
-                            ? 'bg-moneo-muted-teal text-moneo-warm-cream'
+                            ? 'bg-primary text-primary-foreground'
                             : 'bg-card',
                     ]"
                     >{{ metric }}</Link
@@ -304,7 +295,7 @@ const annualMetric = computed(() => {
         </section>
 
         <section v-else-if="report.breakdown.length > 1" class="space-y-3">
-            <h2 class="font-hand text-xl text-moneo-olive-gray">
+            <h2 class="font-hand text-xl text-muted-foreground">
                 {{
                     selected_period === 'monthly'
                         ? 'Spending by week'
@@ -321,11 +312,9 @@ const annualMetric = computed(() => {
                     <span class="w-14 text-xs text-muted-foreground">{{
                         item.label
                     }}</span>
-                    <div
-                        class="rounded-organic h-5 flex-1 bg-moneo-warm-cream/50"
-                    >
+                    <div class="rounded-organic h-5 flex-1 bg-accent/50">
                         <div
-                            class="rounded-organic h-5 bg-moneo-terracotta/80"
+                            class="rounded-organic h-5 bg-destructive/80"
                             :style="{
                                 width: `${item.spending_height_pct ?? 0}%`,
                             }"
@@ -339,7 +328,7 @@ const annualMetric = computed(() => {
         </section>
 
         <section v-if="report.daily" class="space-y-5">
-            <h2 class="font-hand text-xl text-moneo-olive-gray">Activity</h2>
+            <h2 class="font-hand text-xl text-muted-foreground">Activity</h2>
             <div
                 v-for="item in report.daily.expenses"
                 :key="`expense-${item.id}`"
@@ -356,7 +345,7 @@ const annualMetric = computed(() => {
                             >{{ item.note }}</small
                         ></span
                     >
-                    <span class="font-money text-moneo-terracotta">{{
+                    <span class="font-money text-destructive">{{
                         item.amount_formatted
                     }}</span>
                 </Link>
@@ -374,7 +363,7 @@ const annualMetric = computed(() => {
                             >{{ item.note }}</small
                         ></span
                     >
-                    <span class="font-money text-moneo-muted-teal">{{
+                    <span class="font-money text-primary">{{
                         item.amount_formatted
                     }}</span>
                 </Link>
@@ -397,7 +386,7 @@ const annualMetric = computed(() => {
                     class="flex justify-between gap-4"
                 >
                     <span>{{ item.account }}</span>
-                    <span class="font-money text-moneo-terracotta">{{
+                    <span class="font-money text-destructive">{{
                         item.amount_formatted
                     }}</span>
                 </Link>
@@ -416,14 +405,14 @@ const annualMetric = computed(() => {
         </section>
 
         <section v-if="report.categories.length" class="space-y-3">
-            <h2 class="font-hand text-xl text-moneo-olive-gray">Categories</h2>
+            <h2 class="font-hand text-xl text-muted-foreground">Categories</h2>
             <div
                 v-for="category in report.categories"
                 :key="category.name"
                 class="flex justify-between gap-4"
             >
                 <span>{{ category.name }}</span>
-                <span class="font-money text-moneo-terracotta">{{
+                <span class="font-money text-destructive">{{
                     category.amount_formatted
                 }}</span>
             </div>

@@ -9,6 +9,7 @@ use App\Http\Requests\StoreExpenseRequest;
 use App\Http\Requests\UpdateExpenseRequest;
 use App\Models\Category;
 use App\Models\Transaction;
+use App\Support\FinanceDate;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -44,7 +45,7 @@ class ExpenseController extends Controller
                 'category_key' => $data['category_key'],
                 'amount' => Money::normalize((string) $data['amount']),
                 'note' => $data['note'] ?? null,
-                'occurred_on' => $data['occurred_on'] ?? null,
+                'occurred_on' => $data['occurred_on'] ?? FinanceDate::now()->toDateString(),
             ]]);
 
             return redirect()->route('login');
@@ -57,7 +58,7 @@ class ExpenseController extends Controller
             'category_id' => $data['category_id'],
             'type' => TransactionType::Expense,
             'amount' => Money::normalize((string) $data['amount']),
-            'occurred_on' => $data['occurred_on'] ?? now()->toDateString(),
+            'occurred_on' => $data['occurred_on'] ?? FinanceDate::now()->toDateString(),
             'note' => $data['note'] ?? null,
         ]);
 

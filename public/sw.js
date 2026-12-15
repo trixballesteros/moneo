@@ -1,5 +1,14 @@
-const CACHE_NAME = 'moneo-v1';
-const APP_SHELL = ['/offline.html', '/favicon.svg', '/apple-touch-icon.png'];
+const CACHE_NAME = 'moneo-v4';
+const APP_SHELL = [
+    '/offline.html',
+    '/manifest.webmanifest',
+    '/favicon.svg',
+    '/favicon.ico',
+    '/apple-touch-icon.png',
+    '/icon-192.png',
+    '/icon-512.png',
+    '/icon-maskable-512.png',
+];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -15,7 +24,10 @@ self.addEventListener('activate', (event) => {
             .then((keys) =>
                 Promise.all(
                     keys
-                        .filter((key) => key !== CACHE_NAME)
+                        .filter(
+                            (key) =>
+                                key.startsWith('moneo-') && key !== CACHE_NAME,
+                        )
                         .map((key) => caches.delete(key)),
                 ),
             ),
@@ -35,7 +47,14 @@ self.addEventListener('fetch', (event) => {
         fetch(event.request).catch(() =>
             caches
                 .match(event.request)
-                .then((response) => response || caches.match('/offline.html')),
+                .then(
+                    (response) =>
+                        response ||
+                        (event.request.mode === 'navigate'
+                            ? caches.match('/offline.html')
+                            : Response.error()),
+                )
+                .then((response) => response || Response.error()),
         ),
     );
 });

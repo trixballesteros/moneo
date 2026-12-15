@@ -11,6 +11,7 @@ const props = defineProps<{
         id: number;
         account: string;
         amount: string;
+        direction: 'deposit' | 'withdrawal';
         note: string | null;
         occurred_on: string;
     };
@@ -36,11 +37,7 @@ const confirmVoid = (event: Event) => {
                 class="text-sm text-muted-foreground hover:underline"
                 >Back</Link
             >
-            <h1
-                class="font-hand text-3xl text-moneo-deep-teal dark:text-moneo-warm-cream"
-            >
-                Edit savings
-            </h1>
+            <h1 class="font-hand text-3xl text-foreground">Edit savings</h1>
             <p class="text-sm text-muted-foreground">{{ entry.account }}</p>
         </header>
         <Form
@@ -50,6 +47,21 @@ const confirmVoid = (event: Event) => {
             v-slot="{ errors, processing }"
         >
             <div class="space-y-2">
+                <Label for="direction">Entry type</Label>
+                <select
+                    id="direction"
+                    name="direction"
+                    class="rounded-organic h-10 w-full border bg-card px-3"
+                >
+                    <option value="deposit">Deposit</option>
+                    <option
+                        value="withdrawal"
+                        :selected="entry.direction === 'withdrawal'"
+                    >
+                        Withdrawal
+                    </option>
+                </select>
+                <InputError :message="errors.direction" />
                 <Label for="amount">Amount</Label>
                 <Input
                     id="amount"
@@ -93,10 +105,10 @@ const confirmVoid = (event: Event) => {
         <Form
             :action="`/savings/entries/${entry.id}`"
             method="delete"
-            class="border-t border-moneo-deep-teal/10 pt-4"
+            class="border-t border-border pt-4"
             @submit="confirmVoid"
         >
-            <Button type="submit" variant="ghost" class="text-moneo-terracotta">
+            <Button type="submit" variant="ghost" class="text-destructive">
                 Void entry
             </Button>
         </Form>

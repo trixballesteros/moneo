@@ -23,7 +23,7 @@ class StoreDebtPaymentRequest extends FormRequest
             'debt_account_id' => [
                 'required',
                 'integer',
-                Rule::exists('debt_accounts', 'id')->where(fn ($query) => $query->where('user_id', $this->user()?->id)),
+                Rule::exists('debt_accounts', 'id')->where(fn ($query) => $query->where('user_id', $this->user()?->id)->whereNull('archived_at')),
             ],
             'amount' => ['required', 'numeric', 'gt:0', 'decimal:0,2', 'max:9999999999.99'],
             'note' => ['nullable', 'string', 'max:255'],
