@@ -1,94 +1,97 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import MoneoIcon from '@/components/MoneoIcon.vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { add, goals, reports, settings, today } from '@/routes';
-import { cn } from '@/lib/utils';
 
-const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
+const { isCurrentUrl } = useCurrentUrl();
+const tabs = [
+    {
+        href: reports(),
+        icon: 'reports',
+        label: 'Reports',
+        paths: ['/reports', '/calendar'],
+    },
+    {
+        href: today(),
+        icon: 'today',
+        label: 'Today',
+        paths: ['/today', '/expenses', '/income'],
+    },
+    {
+        href: add(),
+        icon: 'add',
+        label: 'Add',
+        paths: ['/', '/add', '/savings', '/debt'],
+    },
+    { href: goals(), icon: 'goals', label: 'Goals', paths: ['/goals'] },
+    {
+        href: settings(),
+        icon: 'settings',
+        label: 'Settings',
+        paths: ['/settings'],
+    },
+] as const;
+
+const activeTab = computed(() =>
+    tabs.find((tab) =>
+        tab.paths.some(
+            (path) =>
+                isCurrentUrl(path) ||
+                (path !== '/' && isCurrentUrl(path + '/', undefined, true)),
+        ),
+    ),
+);
 </script>
 
 <template>
     <nav
-        class="fixed inset-x-0 bottom-0 z-40 border-t border-moneo-deep-teal/15 bg-card/95 px-2 pt-2 shadow-[0_-2px_0_rgb(42_67_67_/_0.08)] backdrop-blur-sm dark:border-moneo-warm-cream/15"
-        style="padding-bottom: max(0.65rem, env(safe-area-inset-bottom))"
         aria-label="Primary"
+        class="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:sticky md:top-0 md:h-dvh md:self-start md:overflow-y-auto md:border-t-0 md:border-r md:bg-card md:p-4 md:backdrop-blur-none lg:p-5"
     >
-        <div class="mx-auto grid max-w-lg grid-cols-5 items-end">
+        <Link
+            :href="add()"
+            class="mb-8 hidden w-fit items-center gap-2 rounded-lg px-2 pt-2 text-lg font-bold tracking-tight focus-visible:ring-2 focus-visible:ring-ring md:flex"
+        >
+            <AppLogoIcon class="size-7" />
+            Moneo
+        </Link>
+        <div class="mx-auto grid max-w-lg grid-cols-5 md:grid-cols-1 md:gap-1">
             <Link
-                :href="reports()"
+                v-for="tab in tabs"
+                :key="tab.label"
+                :href="tab.href"
+                :aria-current="
+                    activeTab === tab
+                        ? isCurrentUrl(tab.href) || isCurrentUrl('/')
+                            ? 'page'
+                            : 'location'
+                        : undefined
+                "
+                class="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] leading-tight font-medium focus-visible:ring-2 focus-visible:ring-ring md:flex-row md:justify-start md:gap-2 md:px-2 md:text-sm"
                 :class="
-                    cn(
-                        'flex min-h-11 flex-col items-center gap-0.5 px-1 text-[11px]',
-                        isCurrentUrl(reports())
-                            ? 'text-moneo-muted-teal dark:text-moneo-muted-sage'
-                            : 'text-moneo-olive-gray',
-                    )
+                    activeTab === tab
+                        ? 'text-primary md:bg-primary/10'
+                        : 'text-muted-foreground hover:text-foreground md:hover:bg-muted'
                 "
             >
-                <MoneoIcon name="reports" />
-                <span>Reports</span>
-            </Link>
-
-            <Link
-                :href="today()"
-                :class="
-                    cn(
-                        'flex min-h-11 flex-col items-center gap-0.5 px-1 text-[11px]',
-                        isCurrentUrl(today())
-                            ? 'text-moneo-muted-teal dark:text-moneo-muted-sage'
-                            : 'text-moneo-olive-gray',
-                    )
-                "
-            >
-                <MoneoIcon name="today" />
-                <span>Today</span>
-            </Link>
-
-            <div class="flex justify-center">
-                <Link
-                    :href="add()"
+                <span
+                    class="flex h-7 w-10 shrink-0 items-center justify-center rounded-full md:w-8"
                     :class="
-                        cn(
-                            'rounded-organic-plus shadow-paper -mt-7 flex size-16 items-center justify-center bg-moneo-muted-teal text-moneo-warm-cream',
-                            isCurrentOrParentUrl(add()) &&
-                                'ring-2 ring-moneo-deep-teal/30 dark:ring-moneo-warm-cream/30',
-                        )
+                        activeTab === tab
+                            ? 'bg-primary/10 md:bg-transparent'
+                            : ''
                     "
-                    aria-label="Add"
                 >
-                    <span class="font-hand text-4xl leading-none">+</span>
-                </Link>
-            </div>
-
-            <Link
-                :href="goals()"
-                :class="
-                    cn(
-                        'flex min-h-11 flex-col items-center gap-0.5 px-1 text-[11px]',
-                        isCurrentUrl(goals())
-                            ? 'text-moneo-muted-teal dark:text-moneo-muted-sage'
-                            : 'text-moneo-olive-gray',
-                    )
-                "
-            >
-                <MoneoIcon name="goals" />
-                <span>Goals</span>
-            </Link>
-
-            <Link
-                :href="settings()"
-                :class="
-                    cn(
-                        'flex min-h-11 flex-col items-center gap-0.5 px-1 text-[11px]',
-                        isCurrentOrParentUrl('/settings')
-                            ? 'text-moneo-muted-teal dark:text-moneo-muted-sage'
-                            : 'text-moneo-olive-gray',
-                    )
-                "
-            >
-                <MoneoIcon name="settings" class="size-5" />
-                <span>Settings</span>
+                    <MoneoIcon
+                        :name="tab.icon"
+                        class="size-5"
+                        aria-hidden="true"
+                    />
+                </span>
+                <span>{{ tab.label }}</span>
             </Link>
         </div>
     </nav>

@@ -6,6 +6,7 @@ use App\Enums\TransactionType;
 use App\Models\DebtPayment;
 use App\Models\SavingsEntry;
 use App\Models\Transaction;
+use App\Support\FinanceDate;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
@@ -16,15 +17,16 @@ class TodayController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        $today = now()->toDateString();
+        $date = FinanceDate::now();
+        $today = $date->toDateString();
         $user = $request->user();
 
         if ($user === null) {
             return Inertia::render('Today', [
                 'date' => [
                     'iso' => $today,
-                    'weekday' => now()->isoFormat('dddd'),
-                    'label' => now()->isoFormat('MMMM D, YYYY'),
+                    'weekday' => $date->isoFormat('dddd'),
+                    'label' => $date->isoFormat('MMMM D, YYYY'),
                 ],
                 'spending_total' => '0.00',
                 'spending_total_formatted' => Money::formatPeso('0.00'),
@@ -44,6 +46,7 @@ class TodayController extends Controller
         }
 
         $expenses = $user->transactions()
+            ->active()
             ->with('category')
             ->where('type', TransactionType::Expense)
             ->whereDate('occurred_on', $today)
@@ -55,28 +58,31 @@ class TodayController extends Controller
         ));
 
         $income = $user->transactions()
+            ->active()
             ->where('type', TransactionType::Income)
             ->whereDate('occurred_on', $today)
             ->orderByDesc('id')
             ->get();
         $savings = $user->savingsAccounts()
-            ->with(['entries' => fn (HasMany $query) => $query->whereDate('occurred_on', $today)])
+            ->with(['entries' => fn (HasMany $query) => $query->whereNull('voided_at')->whereDate('occurred_on', $today)])
             ->get()
             ->flatMap(fn ($account) => $account->entries->map(fn (SavingsEntry $entry): array => [
                 'id' => $entry->id,
+                'kind' => 'savings',
                 'account' => $account->name,
                 'amount' => (string) $entry->amount,
-                'amount_formatted' => Money::formatPeso((string) $entry->amount),
+                'amount_formatted' => $user->money((string) $entry->amount),
                 'note' => $entry->note,
             ]))->values();
         $debt = $user->debtAccounts()
-            ->with(['payments' => fn (HasMany $query) => $query->whereDate('occurred_on', $today)])
+            ->with(['payments' => fn (HasMany $query) => $query->whereNull('voided_at')->whereDate('occurred_on', $today)])
             ->get()
             ->flatMap(fn ($account) => $account->payments->map(fn (DebtPayment $payment): array => [
                 'id' => $payment->id,
+                'kind' => 'debt',
                 'account' => $account->name,
                 'amount' => (string) $payment->amount,
-                'amount_formatted' => Money::formatPeso((string) $payment->amount),
+                'amount_formatted' => $user->money((string) $payment->amount),
                 'note' => $payment->note,
             ]))->values();
         $incomeTotal = Money::sum(array_values($income->map(fn (Transaction $transaction): string => $transaction->amount)->all()));
@@ -92,23 +98,24 @@ class TodayController extends Controller
         return Inertia::render('Today', [
             'date' => [
                 'iso' => $today,
-                'weekday' => now()->isoFormat('dddd'),
-                'label' => now()->isoFormat('MMMM D, YYYY'),
+                'weekday' => $date->isoFormat('dddd'),
+                'label' => $date->isoFormat('MMMM D, YYYY'),
             ],
             'spending_total' => $total,
-            'spending_total_formatted' => Money::formatPeso($total),
+            'spending_total_formatted' => $user->money($total),
             'income_total' => $incomeTotal,
-            'income_total_formatted' => Money::formatPeso($incomeTotal),
+            'income_total_formatted' => $user->money($incomeTotal),
             'savings_total' => $savingsTotal,
-            'savings_total_formatted' => Money::formatPeso($savingsTotal),
+            'savings_total_formatted' => $user->money($savingsTotal),
             'debt_total' => $debtTotal,
-            'debt_total_formatted' => Money::formatPeso($debtTotal),
+            'debt_total_formatted' => $user->money($debtTotal),
             'net_total' => $net,
-            'net_total_formatted' => Money::formatPeso($net),
+            'net_total_formatted' => $user->money($net),
             'expenses' => $expenses->map(fn (Transaction $transaction): array => [
                 'id' => $transaction->id,
+                'kind' => 'expense',
                 'amount' => $transaction->amount,
-                'amount_formatted' => Money::formatPeso($transaction->amount),
+                'amount_formatted' => $user->money($transaction->amount),
                 'note' => $transaction->note,
                 'category' => [
                     'id' => $transaction->category->id,
@@ -120,9 +127,10 @@ class TodayController extends Controller
             ])->values()->all(),
             'income' => $income->map(fn (Transaction $transaction): array => [
                 'id' => $transaction->id,
+                'kind' => 'income',
                 'type' => $transaction->income_type,
                 'amount' => $transaction->amount,
-                'amount_formatted' => Money::formatPeso($transaction->amount),
+                'amount_formatted' => $user->money($transaction->amount),
                 'note' => $transaction->note,
             ])->values()->all(),
             'savings' => $savings->all(),

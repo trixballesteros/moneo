@@ -10,5 +10,10 @@ class UserObserver
     public function created(User $user): void
     {
         app(SeedDefaultCategories::class)->handle($user);
+        $user->incomeTypes()->createMany([
+            ['name' => 'Salary'],
+            ['name' => 'Sideline'],
+            ['name' => 'Other Income'],
+        ]);
     }
 }

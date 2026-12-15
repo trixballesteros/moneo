@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Enums\Currency;
+
 final class Money
 {
     public static function normalize(string $amount): string
@@ -43,15 +45,23 @@ final class Money
         return self::fromCents($cents);
     }
 
-    public static function formatPeso(string $amount): string
+    public static function format(string $amount, Currency|string $currency = Currency::Php): string
     {
+        $code = $currency instanceof Currency
+            ? $currency
+            : (Currency::tryFrom($currency) ?? Currency::Php);
         $normalized = self::normalize($amount);
         $negative = str_starts_with($normalized, '-');
         $normalized = ltrim($normalized, '-');
 
         [$whole, $fraction] = explode('.', $normalized, 2);
 
-        return ($negative ? '-' : '').'₱'.number_format((int) $whole, 0, '.', ',').'.'.$fraction;
+        return ($negative ? '-' : '').$code->symbol().number_format((int) $whole, 0, '.', ',').'.'.$fraction;
+    }
+
+    public static function formatPeso(string $amount): string
+    {
+        return self::format($amount, Currency::Php);
     }
 
     public static function toCents(string $amount): int
@@ -74,5 +84,14 @@ final class Money
         $fraction = str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
 
         return ($negative ? '-' : '').$whole.'.'.$fraction;
+    }
+
+    public static function heightPercent(string $amount, int $maxCents): int
+    {
+        if ($maxCents <= 0) {
+            return 0;
+        }
+
+        return intdiv(self::toCents($amount) * 100, $maxCents);
     }
 }

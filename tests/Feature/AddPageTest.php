@@ -35,15 +35,12 @@ class AddPageTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('Add'));
     }
 
-    public function test_guests_can_visit_reports_and_goals(): void
+    public function test_guests_see_empty_goals(): void
     {
-        $this->get(route('reports'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('Reports'));
-
-        $this->get(route('goals'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('Goals'));
+        $this->get(route('goals'))->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Goals')
+                ->where('goals.not_started', [])->where('goals.ongoing', [])
+                ->where('goals.completed', [])->where('goals.archived', []));
     }
 
     public function test_users_receive_default_categories_on_registration(): void

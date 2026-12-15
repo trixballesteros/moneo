@@ -4,6 +4,7 @@ namespace App\Actions\Finance;
 
 use App\Enums\TransactionType;
 use App\Models\User;
+use App\Support\FinanceDate;
 use App\Support\Money;
 use Inertia\Inertia;
 
@@ -47,7 +48,7 @@ class PersistPendingExpense
             'category_id' => $category->id,
             'type' => TransactionType::Expense,
             'amount' => Money::normalize((string) $pending['amount']),
-            'occurred_on' => $pending['occurred_on'] ?? now()->toDateString(),
+            'occurred_on' => $pending['occurred_on'] ?? FinanceDate::now()->toDateString(),
             'note' => $pending['note'] ?? null,
         ]);
 

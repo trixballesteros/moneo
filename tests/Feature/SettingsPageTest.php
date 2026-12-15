@@ -18,10 +18,11 @@ class SettingsPageTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('Settings'));
     }
 
-    public function test_authenticated_users_are_redirected_from_settings_to_profile(): void
+    public function test_authenticated_users_can_visit_the_moneo_settings_hub(): void
     {
         $this->actingAs(User::factory()->create())
             ->get(route('settings'))
-            ->assertRedirect(route('profile.edit'));
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('Settings'));
     }
 }

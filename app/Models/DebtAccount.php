@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property string $original_amount
  */
-#[Fillable(['user_id', 'name', 'original_amount', 'occurred_on'])]
+#[Fillable(['user_id', 'name', 'original_amount', 'occurred_on', 'archived_at'])]
 class DebtAccount extends Model
 {
     protected function casts(): array
@@ -21,6 +21,7 @@ class DebtAccount extends Model
         return [
             'original_amount' => 'decimal:2',
             'occurred_on' => 'date',
+            'archived_at' => 'datetime',
         ];
     }
 

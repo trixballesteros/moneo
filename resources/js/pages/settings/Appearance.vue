@@ -1,27 +1,19 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import Heading from '@/components/Heading.vue';
-import { edit } from '@/routes/appearance';
-
-defineOptions({
-    layout: {
-        breadcrumbs: [
-            {
-                title: 'Appearance settings',
-                href: edit(),
-            },
-        ],
-    },
-});
 </script>
 
 <template>
     <Head title="Appearance settings" />
 
-    <h1 class="sr-only">Appearance settings</h1>
-
     <div class="space-y-6">
+        <Link
+            href="/settings"
+            class="text-sm text-muted-foreground hover:underline"
+        >
+            Back to Settings
+        </Link>
         <Heading
             variant="small"
             title="Appearance settings"

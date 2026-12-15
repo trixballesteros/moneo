@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\TransactionType;
 use App\Models\User;
+use App\Support\FinanceDate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -11,6 +12,19 @@ use Tests\TestCase;
 class TodayTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_today_and_new_entries_use_the_configured_finance_timezone(): void
+    {
+        config(['app.finance_timezone' => 'Asia/Manila']);
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-12 17:00:00', 'UTC'));
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('income.store'), ['income_type' => 'Salary', 'amount' => '100.00'])
+            ->assertRedirect(route('today'));
+
+        $this->get(route('today'))->assertInertia(fn (Assert $page) => $page
+            ->component('Today')->where('date.iso', '2026-12-13')->where('income_total', '100.00'));
+    }
 
     public function test_guests_see_an_empty_today_page(): void
     {
@@ -47,7 +61,7 @@ class TodayTest extends TestCase
             'category_id' => $food->id,
             'type' => TransactionType::Expense,
             'amount' => '450.00',
-            'occurred_on' => now()->toDateString(),
+            'occurred_on' => FinanceDate::now()->toDateString(),
             'note' => 'Lunch',
         ]);
 
@@ -55,7 +69,7 @@ class TodayTest extends TestCase
             'category_id' => $transport->id,
             'type' => TransactionType::Expense,
             'amount' => '80.00',
-            'occurred_on' => now()->toDateString(),
+            'occurred_on' => FinanceDate::now()->toDateString(),
             'note' => null,
         ]);
 
@@ -81,7 +95,7 @@ class TodayTest extends TestCase
             'category_id' => $category->id,
             'type' => TransactionType::Expense,
             'amount' => '900.00',
-            'occurred_on' => now()->toDateString(),
+            'occurred_on' => FinanceDate::now()->toDateString(),
         ]);
 
         $this->actingAs($viewer)
@@ -102,7 +116,7 @@ class TodayTest extends TestCase
             'category_id' => $category->id,
             'type' => TransactionType::Expense,
             'amount' => '200.00',
-            'occurred_on' => now()->subDay()->toDateString(),
+            'occurred_on' => FinanceDate::now()->subDay()->toDateString(),
         ]);
 
         $this->actingAs($user)

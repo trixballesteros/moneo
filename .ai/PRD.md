@@ -1,4 +1,5 @@
 # Personal Finance Tracker
+
 ## Product Requirements Document (PRD)
 
 **Project Type:** Personal Project  
@@ -787,6 +788,16 @@ Primary report periods:
 
 The Reports section should allow the user to switch between these periods.
 
+For the initial reports experience, Today remains the detailed daily activity
+view. Reports focus on broader patterns:
+
+- Weekly reports show spending by day.
+- Monthly reports show total spending by week within the month.
+- Annual reports show total spending by month within the year.
+
+The report period navigation uses the current day as its initial anchor and
+allows moving to the previous or next week, month, or year.
+
 ---
 
 # 22. DAILY REPORT
@@ -942,6 +953,9 @@ Every visualization should answer a useful question.
 # 26. ANNUAL REPORT
 
 The annual report should primarily show monthly trends.
+
+The annual report's primary breakdown is one total per month within the year.
+Its period heading should use a clear label such as `Year 2026`.
 
 Example:
 

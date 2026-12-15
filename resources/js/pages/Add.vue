@@ -6,35 +6,27 @@ import { create } from '@/routes/expenses';
 const actions = [
     {
         href: create(),
-        live: true,
-        name: 'expense' as const,
+        icon: 'expense' as const,
         title: 'Expense',
         hint: 'Money out',
-        tone: 'text-moneo-terracotta',
     },
     {
         href: '/add/income',
-        live: true,
-        name: 'income' as const,
-        title: 'Gain / Income',
+        icon: 'income' as const,
+        title: 'Income',
         hint: 'Money in',
-        tone: 'text-moneo-muted-teal',
     },
     {
         href: '/savings',
-        live: true,
-        name: 'savings' as const,
+        icon: 'savings' as const,
         title: 'Savings',
-        hint: 'Build a balance',
-        tone: 'text-moneo-olive-gray',
+        hint: 'Deposit or withdraw',
     },
     {
         href: '/debt',
-        live: true,
-        name: 'debt' as const,
+        icon: 'debt' as const,
         title: 'Debt Payment',
-        hint: 'Pay it down',
-        tone: 'text-moneo-olive-gray',
+        hint: 'Record a payment',
     },
 ];
 </script>
@@ -42,49 +34,41 @@ const actions = [
 <template>
     <Head title="Add" />
 
-    <div class="flex flex-col gap-8">
-        <header class="space-y-2">
-            <p
-                class="font-hand text-3xl leading-tight text-moneo-deep-teal dark:text-moneo-warm-cream"
-            >
-                What do you want to add?
-            </p>
-            <p class="text-sm text-muted-foreground">
-                Record the money move. Review the day after.
+    <section class="space-y-6">
+        <header>
+            <h1 class="text-4xl font-bold tracking-tight">Add</h1>
+            <p class="mt-1 text-sm text-muted-foreground">
+                Choose what to record.
             </p>
         </header>
 
-        <div class="grid gap-3">
-            <component
-                :is="action.live ? Link : 'div'"
+        <div class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+            <Link
                 v-for="action in actions"
                 :key="action.title"
-                v-bind="action.live && action.href ? { href: action.href } : {}"
-                :class="[
-                    'rounded-organic shadow-paper flex items-center gap-4 border border-moneo-deep-teal/10 bg-card px-4 py-4 dark:border-moneo-warm-cream/10',
-                    action.live
-                        ? 'transition-transform active:translate-y-px'
-                        : 'cursor-not-allowed opacity-55',
-                ]"
-                :aria-disabled="action.live ? undefined : true"
+                :href="action.href"
+                class="flex min-h-36 min-w-0 flex-col justify-between rounded-2xl border bg-card p-4 text-card-foreground shadow-sm transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring active:bg-accent md:min-h-44"
             >
                 <span
-                    :class="[
-                        'rounded-organic flex size-12 items-center justify-center bg-moneo-warm-cream/70 dark:bg-moneo-deep-teal/80',
-                        action.tone,
-                    ]"
+                    class="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground"
                 >
-                    <MoneoIcon :name="action.name" />
+                    <MoneoIcon
+                        :name="action.icon"
+                        class="size-5"
+                        aria-hidden="true"
+                    />
                 </span>
-                <span class="flex flex-1 flex-col">
-                    <span class="text-base font-medium">{{
-                        action.title
-                    }}</span>
-                    <span class="font-hand text-sm text-muted-foreground">{{
-                        action.hint
-                    }}</span>
+                <span>
+                    <span
+                        class="block text-sm leading-tight font-semibold sm:text-base"
+                    >
+                        {{ action.title }}
+                    </span>
+                    <span class="mt-1 block text-xs text-muted-foreground">
+                        {{ action.hint }}
+                    </span>
                 </span>
-            </component>
+            </Link>
         </div>
-    </div>
+    </section>
 </template>

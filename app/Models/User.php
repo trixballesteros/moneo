@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\Currency;
 use App\Observers\UserObserver;
+use App\Support\Money;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,6 +25,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property Currency $currency
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -31,12 +34,19 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $updated_at
  */
 #[ObservedBy(UserObserver::class)]
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'currency'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'currency' => 'PHP',
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -48,10 +58,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            /* @chisel-2fa */
             'two_factor_confirmed_at' => 'datetime',
-            /* @end-chisel-2fa */
+            'currency' => Currency::class,
         ];
+    }
+
+    public function money(string $amount): string
+    {
+        return Money::format($amount, $this->currency);
     }
 
     /**
@@ -84,5 +98,17 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function debtAccounts(): HasMany
     {
         return $this->hasMany(DebtAccount::class);
+    }
+
+    /** @return HasMany<Goal, $this> */
+    public function goals(): HasMany
+    {
+        return $this->hasMany(Goal::class);
+    }
+
+    /** @return HasMany<IncomeType, $this> */
+    public function incomeTypes(): HasMany
+    {
+        return $this->hasMany(IncomeType::class);
     }
 }

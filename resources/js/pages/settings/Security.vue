@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, Link } from '@inertiajs/vue3';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { edit } from '@/routes/security';
 /* @chisel-passkeys */
 import type { Props as ManagePasskeysProps } from '@/components/ManagePasskeys.vue';
 import ManagePasskeys from '@/components/ManagePasskeys.vue';
@@ -23,25 +22,18 @@ type Props = {
     ManageTwoFactorProps; /* @end-chisel-2fa */
 
 const props = defineProps<Props>();
-
-defineOptions({
-    layout: {
-        breadcrumbs: [
-            {
-                title: 'Security settings',
-                href: edit(),
-            },
-        ],
-    },
-});
 </script>
 
 <template>
     <Head title="Security settings" />
 
-    <h1 class="sr-only">Security settings</h1>
-
     <div class="space-y-6">
+        <Link
+            href="/settings"
+            class="text-sm text-muted-foreground hover:underline"
+        >
+            Back to Settings
+        </Link>
         <Heading
             variant="small"
             title="Update password"
